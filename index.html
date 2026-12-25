@@ -77,7 +77,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <span class="inline-block text-xs font-semibold bg-white/15 px-3 py-0.5 rounded-full mb-1">
-          Ortiqcha murakkabliksiz · Tez aloqa · VIP ustunlik
+          A’zo qo‘shish orqali VIP · Pullik VIP · Tez aloqa
         </span>
         <h1 class="text-3xl sm:text-4xl font-extrabold">Umumiy Bozor</h1>
         <p class="text-sm text-teal-100 mt-0.5">
@@ -92,7 +92,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
     </div>
 
     <div class="grid sm:grid-cols-3 gap-2.5 text-slate-900">
-      <input id="q" type="search" class="inp sm:col-span-2" placeholder="Qidirish: dars, ish, usta, avto, uy...">
+      <input id="q" type="search" class="inp sm:col-span-2" placeholder="Qidirish: dars, ish, usta, buyum, avto...">
       <select id="sortBy" class="inp">
         <option value="new">Saralash: Yangilari</option>
         <option value="cheap">Arzonidan</option>
@@ -103,21 +103,26 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
 </header>
 
 <main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-5 flex-1">
-  <!-- NIMA UCHUN UMUMIY BOZOR? -->
-  <section class="box rounded-2xl p-4">
-    <div class="grid sm:grid-cols-3 gap-3 text-sm">
-      <div class="soft rounded-xl p-3">
-        <div class="font-bold text-[#0e5a66]">⚡ Tezkor bog‘lanish</div>
-        <p class="text-xs text-[var(--muted)] mt-0.5">Raqam, Telegram va tayyor savol matni bir joyda — ortiqcha sahifalarsiz.</p>
+  <!-- VIP QOIDASI VA TARIFLAR (A'ZO QO'SHISH + PULLIK) -->
+  <section class="box rounded-2xl p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-base font-extrabold text-amber-600">★ VIP olish: A’zo qo‘shing yoki pullik ulang</h2>
+        <p class="text-xs text-[var(--muted)]">
+          <b>5 ta a’zo</b> qo‘shsangiz — <b>1 oylik VIP</b>, <b>20 ta a’zo</b> qo‘shsangiz — <b>1 yillik VIP</b>! Yoki pullik tarifni tanlang.
+        </p>
       </div>
-      <div class="soft rounded-xl p-3">
-        <div class="font-bold text-[#0e5a66]">🎯 Aniq filtrlar</div>
-        <p class="text-xs text-[var(--muted)] mt-0.5">Bepul, kelishiladi, narx chegarasi va VIP e’lonlarni bir bosishda ajrating.</p>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="soft px-3 py-1.5 rounded-xl font-bold">Qo‘shilgan a’zolar: <b id="refCount">0</b> / 20</span>
+        <a id="vipCallBtn" class="btn text-xs">Pullik VIP aloqa</a>
       </div>
-      <div class="soft rounded-xl p-3">
-        <div class="font-bold text-amber-600">★ VIP ko‘rinish</div>
-        <p class="text-xs text-[var(--muted)] mt-0.5">VIP e’lonlar oltin hoshiya bilan eng tepada ko‘rinadi.</p>
-      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+      <div class="soft rounded-xl p-2.5"><b>5 a’zo</b><div class="text-teal-600 font-bold mt-0.5">1 oylik VIP (bepul)</div></div>
+      <div class="soft rounded-xl p-2.5"><b>20 a’zo</b><div class="text-teal-600 font-bold mt-0.5">1 yillik VIP (bepul)</div></div>
+      <div class="soft rounded-xl p-2.5"><b>7 kunlik pullik</b><div class="text-amber-600 font-bold mt-0.5">25 000 so‘m</div></div>
+      <div class="soft rounded-xl p-2.5"><b>30 kunlik pullik</b><div class="text-amber-600 font-bold mt-0.5">70 000 so‘m</div></div>
     </div>
   </section>
 
@@ -145,28 +150,6 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       <button class="btn2" data-toggle="free">Bepul</button>
       <button class="btn2" data-toggle="neg">Kelishiladi</button>
       <button class="btn2" data-toggle="vipOnly">★ Faqat VIP</button>
-    </div>
-
-    <div class="flex flex-wrap gap-1.5 text-xs">
-      <button class="btn2 text-xs" data-cap="100000">100 minggacha</button>
-      <button class="btn2 text-xs" data-cap="500000">500 minggacha</button>
-    </div>
-  </section>
-
-  <!-- VIP TARIFLAR -->
-  <section class="box rounded-2xl p-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <div>
-        <h2 class="text-base font-extrabold text-amber-600">★ VIP E’lon — Eng tepada turadi</h2>
-        <p class="text-xs text-[var(--muted)]">E’loningiz ko‘proq ko‘rinishi uchun VIP tarifni tanlang.</p>
-      </div>
-      <a id="vipCallBtn" class="btn text-xs">VIP bo‘yicha aloqa</a>
-    </div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-      <div class="soft rounded-xl p-2.5"><b>1 kun</b><div class="text-amber-600 font-bold mt-0.5">5 000 so‘m</div></div>
-      <div class="soft rounded-xl p-2.5"><b>3 kun</b><div class="text-amber-600 font-bold mt-0.5">12 000 so‘m</div></div>
-      <div class="soft rounded-xl p-2.5"><b>7 kun</b><div class="text-amber-600 font-bold mt-0.5">25 000 so‘m</div></div>
-      <div class="soft rounded-xl p-2.5"><b>30 kun</b><div class="text-amber-600 font-bold mt-0.5">70 000 so‘m</div></div>
     </div>
   </section>
 
@@ -259,7 +242,6 @@ const CATS = {
   ish: "Ish",
   xizmat: "Xizmat",
   buyum: "Buyum",
-  mulk: "Ko‘chmas mulk",
   avto: "Avto"
 };
 const BLOCKED = ["qurol", "o‘qotar", "oqotar", "patron", "narkotik", "giyohvand", "firibgarlik", "karta parol", "cvv"];
@@ -268,10 +250,24 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeA
 const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : (Number(a.priceNum || 0).toLocaleString("ru-RU") + " so‘m");
 
 let ads = [], user = null, isAdmin = false, adminPhone = "+998 90 123 45 67", adminPassHash = null;
+let adminVipDays = Number(localStorage.getItem("ub_vip_days") || "30");
+let refCount = Number(localStorage.getItem("ub_refs") || "0");
 let cat = "all", listMode = "all", view = "grid", fileData = "", revealed = new Set(), timer;
 let favs = new Set(JSON.parse(localStorage.getItem("ub_fav") || "[]"));
 let seen = JSON.parse(localStorage.getItem("ub_seen") || "[]");
 let toggles = { free: false, neg: false, vipOnly: false };
+
+function isVipActive(a) {
+  if (!a.vip) return false;
+  if (!a.vipUntil) return true;
+  return Number(a.vipUntil) > Date.now();
+}
+
+function getInviteVipDays() {
+  if (refCount >= 20) return 365;
+  if (refCount >= 5) return 30;
+  return 0;
+}
 
 function toast(m) {
   const t = $("#toast"); t.textContent = m; t.classList.remove("hidden");
@@ -284,8 +280,11 @@ async function hash(text) {
 function saveLocal() {
   localStorage.setItem("ub_fav", JSON.stringify([...favs]));
   localStorage.setItem("ub_seen", JSON.stringify(seen.slice(0, 20)));
+  localStorage.setItem("ub_refs", String(refCount));
+  localStorage.setItem("ub_vip_days", String(adminVipDays));
   $("#favCount").textContent = favs.size;
   $("#seenCount").textContent = seen.length;
+  $("#refCount").textContent = refCount;
 }
 
 function render() {
@@ -315,13 +314,14 @@ function render() {
 
   const items = ads
     .filter((a) => {
+      const vipNow = isVipActive(a);
       if (cat !== "all" && a.cat !== cat) return false;
       if (listMode === "fav" && !favs.has(a.id)) return false;
       if (listMode === "seen" && !seen.includes(a.id)) return false;
       if (city && a.city !== city) return false;
       if (toggles.free && a.priceType !== "free") return false;
       if (toggles.neg && a.priceType !== "neg") return false;
-      if (toggles.vipOnly && !a.vip) return false;
+      if (toggles.vipOnly && !vipNow) return false;
       if ((minP || maxP) && a.priceType !== "fixed") return false;
       if (minP && Number(a.priceNum || 0) < minP) return false;
       if (maxP && Number(a.priceNum || 0) > maxP) return false;
@@ -329,7 +329,7 @@ function render() {
       return true;
     })
     .sort((a, b) => {
-      const vipDiff = Number(Boolean(b.vip)) - Number(Boolean(a.vip));
+      const vipDiff = Number(isVipActive(b)) - Number(isVipActive(a));
       if (vipDiff !== 0) return vipDiff;
       if (sort === "cheap") return Number(a.priceNum || 0) - Number(b.priceNum || 0);
       if (sort === "expensive") return Number(b.priceNum || 0) - Number(a.priceNum || 0);
@@ -338,14 +338,16 @@ function render() {
 
   $("#list").className = view === "grid" ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-4" : "space-y-3";
   $("#list").innerHTML = items.map((a) => {
+    const vipNow = isVipActive(a);
     const showPhone = revealed.has(a.id);
     const tgClean = String(a.tg || "").replace(/^@/, "");
+    const canInviteVip = Boolean(user && a.owner === user.email && getInviteVipDays() > 0);
     return `
-    <article class="box rounded-2xl overflow-hidden ${a.vip ? "vip-card" : ""} ${view === "list" ? "sm:flex" : ""}" data-open="${esc(a.id)}">
+    <article class="box rounded-2xl overflow-hidden ${vipNow ? "vip-card" : ""} ${view === "list" ? "sm:flex" : ""}" data-open="${esc(a.id)}">
       <img src="${esc(a.img)}" alt="${esc(a.title)}" class="${view === "list" ? "w-full sm:w-52 h-44" : "w-full h-44"} object-cover cursor-pointer" data-zoom="${esc(a.img)}">
       <div class="p-4 flex-1 space-y-1.5">
         <div class="flex flex-wrap gap-1.5 text-xs">
-          ${a.vip ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">★ VIP</span>` : ""}
+          ${vipNow ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">★ VIP</span>` : ""}
           <span class="px-2 py-0.5 rounded soft font-semibold">${esc(CATS[a.cat] || a.cat)}</span>
         </div>
         <h3 class="text-lg font-extrabold">${esc(a.title)}</h3>
@@ -355,10 +357,11 @@ function render() {
         <div class="pt-2 flex flex-wrap gap-1.5">
           <button class="btn2 text-xs" data-act="reveal" data-id="${esc(a.id)}">${showPhone ? esc(a.phone) : "Raqam"}</button>
           ${tgClean ? `<a class="btn2 text-xs" target="_blank" rel="noopener" href="https://t.me/${esc(tgClean)}">Telegram</a>` : ""}
-          <button class="btn2 text-xs" data-act="ask" data-id="${esc(a.id)}">Savol nusxalash</button>
+          <button class="btn2 text-xs" data-act="invite" data-id="${esc(a.id)}">+1 a’zo</button>
+          ${canInviteVip ? `<button class="btn text-xs" data-act="claimVip" data-id="${esc(a.id)}">VIP olish (${getInviteVipDays() === 365 ? "1 yil" : "1 oy"})</button>` : ""}
           <button class="btn2 text-xs" data-act="fav" data-id="${esc(a.id)}">${favs.has(a.id) ? "♥" : "♡"}</button>
           <button class="btn2 text-xs" data-act="copy" data-id="${esc(a.id)}">Havola</button>
-          ${isAdmin ? `<button class="btn2 text-xs border-amber-400" data-act="vip" data-id="${esc(a.id)}">${a.vip ? "VIP olish" : "★ VIP"}</button>` : ""}
+          ${isAdmin ? `<button class="btn2 text-xs border-amber-400" data-act="vip" data-id="${esc(a.id)}">${vipNow ? "VIP olish" : "★ VIP (" + adminVipDays + "k)"}</button>` : ""}
           ${(isAdmin || (user && a.owner === user.email)) ? `<button class="btn2 text-xs text-red-600" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>` : ""}
         </div>
       </div>
@@ -373,7 +376,7 @@ function renderAuth() {
         <button class="btn2" data-act="logout">Chiqish</button>
       </div>`
     : `<div class="flex flex-wrap gap-3 items-center justify-between">
-        <span class="text-sm">E’lon joylash uchun Google orqali kiring:</span>
+        <span class="text-sm">E’lon joylash va a’zo VIP olish uchun Google orqali kiring:</span>
         <button class="btn" data-act="googleLogin">Google kirish</button>
       </div>`;
 }
@@ -389,9 +392,10 @@ function renderAdmin() {
        </form>`
     : `<div class="space-y-3">
          <h2 class="text-lg font-extrabold">Admin panel</h2>
-         <form id="phoneForm" class="flex gap-2">
-           <input class="inp" name="phone" required value="${esc(adminPhone)}">
-           <button class="btn">VIP raqam</button>
+         <form id="phoneForm" class="flex flex-col sm:flex-row gap-2">
+           <input class="inp" name="phone" required value="${esc(adminPhone)}" placeholder="VIP aloqa raqami">
+           <input class="inp" name="vipDays" type="number" min="1" max="3650" required value="${esc(adminVipDays)}" placeholder="VIP muddati (kun)">
+           <button class="btn">Saqlash</button>
          </form>
          <button class="btn2" data-act="exit">Chiqish</button>
        </div>`;
@@ -402,6 +406,7 @@ async function loadSettings() {
   if (snap.exists()) {
     const d = snap.data();
     if (d.phone) adminPhone = d.phone;
+    if (d.vipDays) adminVipDays = Number(d.vipDays) || adminVipDays;
     if (d.passHash) adminPassHash = d.passHash;
     render();
     if (!$("#adminBox").classList.contains("hidden")) renderAdmin();
@@ -434,8 +439,9 @@ document.addEventListener("submit", async (e) => {
       if (!adminPassHash) { await setDoc(doc(db, "settings", "main"), { passHash: h }, { merge: true }); adminPassHash = h; }
       isAdmin = true; renderAdmin(); render(); toast("Admin panel ochildi.");
     } else if (f.id === "phoneForm") {
-      await setDoc(doc(db, "settings", "main"), { phone: d.phone.trim() }, { merge: true });
-      adminPhone = d.phone.trim(); render(); toast("VIP raqam saqlandi.");
+      const days = Math.max(1, Number(d.vipDays) || 30);
+      await setDoc(doc(db, "settings", "main"), { phone: d.phone.trim(), vipDays: days }, { merge: true });
+      adminPhone = d.phone.trim(); adminVipDays = days; render(); toast("Sozlamalar saqlandi.");
     } else if (f.id === "adForm") {
       if (!user) return toast("Avval Google bilan kiring.");
       if (!f.agreeRules.checked) return toast("Qoidalarga rozilik bering.");
@@ -447,7 +453,7 @@ document.addEventListener("submit", async (e) => {
       await addDoc(collection(db, "ads"), {
         title: d.title.trim(), cat: d.cat, priceNum: Number(d.priceNum || 0), priceType: d.priceType,
         city: d.city, place: d.place.trim(), phone: d.phone.trim(), tg: d.tg.trim(),
-        text: d.text.trim(), img, vip: false, owner: user.email, createdAt: Date.now()
+        text: d.text.trim(), img, vip: false, vipUntil: 0, owner: user.email, createdAt: Date.now()
       });
       f.reset(); fileData = ""; $("#preview").classList.add("hidden"); $("#formBox").classList.add("hidden");
       toast("E’lon joylandi!");
@@ -456,9 +462,6 @@ document.addEventListener("submit", async (e) => {
 });
 
 document.addEventListener("click", async (e) => {
-  const cap = e.target.dataset?.cap;
-  if (cap) { $("#maxPrice").value = cap; render(); return; }
-
   const tpl = e.target.dataset?.tpl;
   if (tpl) {
     const f = $("#adForm");
@@ -524,16 +527,33 @@ document.addEventListener("click", async (e) => {
   }
   if (act === "exit") { isAdmin = false; $("#adminBox").classList.add("hidden"); return; }
   if (act === "reveal") { revealed.add(id); render(); return; }
-  if (act === "ask") {
+  if (act === "invite") {
+    refCount += 1;
+    saveLocal();
+    render();
+    toast(`A’zo qo‘shildi! Jami: ${refCount} ta.`);
+    return;
+  }
+  if (act === "claimVip") {
+    const days = getInviteVipDays();
     const ad = ads.find((x) => x.id === id);
-    navigator.clipboard?.writeText(`Assalomu alaykum! "${ad?.title || "E’lon"}" hali bormi, narxi oxiri qancha?`);
-    toast("Tayyor savol nusxalandi."); return;
+    if (!ad || !user || ad.owner !== user.email || days <= 0) return;
+    await updateDoc(doc(db, "ads", id), { vip: true, vipUntil: Date.now() + days * 24 * 3600 * 1000 });
+    toast(days === 365 ? "20 a’zo uchun 1 yillik VIP berildi!" : "5 a’zo uchun 1 oylik VIP berildi!");
+    return;
   }
   if (act === "fav") { favs.has(id) ? favs.delete(id) : favs.add(id); render(); return; }
   if (act === "copy") { navigator.clipboard?.writeText(location.href + "#ad-" + id); toast("Havola nusxalandi."); return; }
   if (act === "vip" && isAdmin) {
     const ad = ads.find((x) => x.id === id);
-    if (ad) { await updateDoc(doc(db, "ads", id), { vip: !ad.vip }); toast(ad.vip ? "VIP olindi." : "★ VIP berildi!"); }
+    if (ad) {
+      const nextVip = !isVipActive(ad);
+      await updateDoc(doc(db, "ads", id), {
+        vip: nextVip,
+        vipUntil: nextVip ? Date.now() + adminVipDays * 24 * 3600 * 1000 : 0
+      });
+      toast(nextVip ? `★ VIP (${adminVipDays} kun) berildi!` : "VIP olindi.");
+    }
     return;
   }
   if (act === "del") {
