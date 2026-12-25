@@ -91,23 +91,9 @@ const CATS = {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 
-const pic = (icon, color) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="400" height="240" fill="${color}"/><text x="200" y="150" font-size="90" text-anchor="middle">${icon}</text></svg>`);
-const sample = (id, cat, title, price, place, text, icon, color, vip) => ({
-  id, cat, title, price, place, text, vip,
-  phone: "+998 90 000 00 0" + id,
-  img: pic(icon, color),
-  owner: "namuna",
-  createdAt: 0
-});
+const SAMPLE_ADS = [];
 
-const SAMPLE_ADS = [
-  sample("1", "talim", "Ingliz tili darslari (namuna)", "300 000 so‘m / oy", "Toshkent, Chilonzor", "IELTS va boshlang‘ich guruhlar. Haftasiga 3 kun.", "📚", "#bfe3dc", true),
-  sample("2", "ish", "Santexnik xizmati (namuna)", "Kelishiladi", "Samarqand shahri", "Quvur, kran va isitish tizimini ta’mirlash.", "🔧", "#cfdcf2", false),
-  sample("3", "texnika", "Noutbuk sotiladi (namuna)", "3 500 000 so‘m", "Buxoro", "8 GB xotira, 256 GB SSD, holati yaxshi.", "💻", "#e3d8f0", false),
-  sample("4", "savdo", "Bolalar velosipedi (namuna)", "450 000 so‘m", "Farg‘ona", "6–9 yosh uchun, kam ishlatilgan.", "🚲", "#f6ddc4", false)
-];
-
-let ads = [...SAMPLE_ADS];
+let ads = [];
 let user = null;
 let adminPhone = "+998 90 123 45 67";
 let adminPassHash = null;
@@ -154,14 +140,14 @@ function render() {
         <p class="text-sm text-slate-600 whitespace-pre-line">${esc(a.text)}</p>
         <a class="block font-semibold underline" href="tel:${esc(a.phone.replace(/[^+\d]/g, ""))}">📞 ${esc(a.phone)}</a>
         <div class="flex flex-wrap gap-2 pt-2">
-          ${isAdmin && a.owner !== "namuna" ? `<button class="btn2" data-act="vip" data-id="${esc(a.id)}">${a.vip ? "VIPni olib tashlash" : "VIP berish"}</button>` : ""}
-          ${(isAdmin || (user && a.owner === user.email)) && a.owner !== "namuna"
+          ${isAdmin ? `<button class="btn2" data-act="vip" data-id="${esc(a.id)}">${a.vip ? "VIPni olib tashlash" : "VIP berish"}</button>` : ""}
+          ${(isAdmin || (user && a.owner === user.email))
             ? `<button class="btn2" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>`
             : ""}
         </div>
       </div>
     </article>`
-  ).join("") || `<p class="col-span-full text-center py-10">E’lon topilmadi. Boshqa so‘z yozing yoki bo‘limni almashtiring.</p>`;
+  ).join("") || `<p class="col-span-full text-center py-10">Hozircha e’lon yo‘q. Birinchi e’lonni siz joylang!</p>`;
 }
 
 function renderAuth() {
@@ -236,8 +222,7 @@ onAuthStateChanged(auth, (u) => {
 
 const qAds = query(collection(db, "ads"), orderBy("createdAt", "desc"));
 onSnapshot(qAds, (snap) => {
-  const remoteAds = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  ads = remoteAds.length ? remoteAds : [...SAMPLE_ADS];
+  ads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   render();
 }, (err) => {
   toast("Baza ruxsatini tekshiring (Firestore Rules).");
