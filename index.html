@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Umumiy Bozor — bepul va VIP e’lonlar</title>
+<title>Umumiy Bozor — tez va qulay e’lonlar</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -72,11 +72,13 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
 </head>
 <body class="flex flex-col">
 
-<!-- 1. YUQORI SARLAVHA VA QIDIRUV -->
 <header class="hero text-white">
   <div class="max-w-6xl mx-auto px-4 py-6 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
+        <span class="inline-block text-xs font-semibold bg-white/15 px-3 py-0.5 rounded-full mb-1">
+          Ortiqcha murakkabliksiz · Tez aloqa · VIP ustunlik
+        </span>
         <h1 class="text-3xl sm:text-4xl font-extrabold">Umumiy Bozor</h1>
         <p class="text-sm text-teal-100 mt-0.5">
           Jami: <b id="statTotal">0</b> · Bugun: <b id="statToday">0</b> · VIP aloqa: <a id="vipPhone" class="underline font-bold"></a>
@@ -101,7 +103,25 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
 </header>
 
 <main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-5 flex-1">
-  <!-- 2. TARTIBLI FILTR PANELI -->
+  <!-- NIMA UCHUN UMUMIY BOZOR? -->
+  <section class="box rounded-2xl p-4">
+    <div class="grid sm:grid-cols-3 gap-3 text-sm">
+      <div class="soft rounded-xl p-3">
+        <div class="font-bold text-[#0e5a66]">⚡ Tezkor bog‘lanish</div>
+        <p class="text-xs text-[var(--muted)] mt-0.5">Raqam, Telegram va tayyor savol matni bir joyda — ortiqcha sahifalarsiz.</p>
+      </div>
+      <div class="soft rounded-xl p-3">
+        <div class="font-bold text-[#0e5a66]">🎯 Aniq filtrlar</div>
+        <p class="text-xs text-[var(--muted)] mt-0.5">Bepul, kelishiladi, narx chegarasi va VIP e’lonlarni bir bosishda ajrating.</p>
+      </div>
+      <div class="soft rounded-xl p-3">
+        <div class="font-bold text-amber-600">★ VIP ko‘rinish</div>
+        <p class="text-xs text-[var(--muted)] mt-0.5">VIP e’lonlar oltin hoshiya bilan eng tepada ko‘rinadi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTR PANELI -->
   <section class="box rounded-2xl p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <nav id="tabs" class="flex flex-wrap gap-1.5"></nav>
@@ -126,14 +146,19 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       <button class="btn2" data-toggle="neg">Kelishiladi</button>
       <button class="btn2" data-toggle="vipOnly">★ Faqat VIP</button>
     </div>
+
+    <div class="flex flex-wrap gap-1.5 text-xs">
+      <button class="btn2 text-xs" data-cap="100000">100 minggacha</button>
+      <button class="btn2 text-xs" data-cap="500000">500 minggacha</button>
+    </div>
   </section>
 
-  <!-- 3. VIP TARIFLAR -->
+  <!-- VIP TARIFLAR -->
   <section class="box rounded-2xl p-4">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
       <div>
         <h2 class="text-base font-extrabold text-amber-600">★ VIP E’lon — Eng tepada turadi</h2>
-        <p class="text-xs text-[var(--muted)]">E’loningizni tezroq ko‘rinishi uchun VIP tarifni tanlang.</p>
+        <p class="text-xs text-[var(--muted)]">E’loningiz ko‘proq ko‘rinishi uchun VIP tarifni tanlang.</p>
       </div>
       <a id="vipCallBtn" class="btn text-xs">VIP bo‘yicha aloqa</a>
     </div>
@@ -148,7 +173,6 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
   <section id="auth" class="box rounded-2xl p-4"></section>
   <section id="adminBox" class="box rounded-2xl p-4 hidden"></section>
 
-  <!-- E'LON QO'SHISH FORMASI -->
   <section id="formBox" class="box rounded-2xl p-5 hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
       <h2 class="text-xl font-extrabold">Yangi e’lon joylash</h2>
@@ -191,7 +215,6 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
     </form>
   </section>
 
-  <!-- 4. E'LONLAR RO'YXATI -->
   <div class="flex flex-wrap gap-2">
     <button class="btn2 active" data-tab="all">Barchasi</button>
     <button class="btn2" data-tab="fav">Sevimlilar (<span id="favCount">0</span>)</button>
@@ -332,6 +355,7 @@ function render() {
         <div class="pt-2 flex flex-wrap gap-1.5">
           <button class="btn2 text-xs" data-act="reveal" data-id="${esc(a.id)}">${showPhone ? esc(a.phone) : "Raqam"}</button>
           ${tgClean ? `<a class="btn2 text-xs" target="_blank" rel="noopener" href="https://t.me/${esc(tgClean)}">Telegram</a>` : ""}
+          <button class="btn2 text-xs" data-act="ask" data-id="${esc(a.id)}">Savol nusxalash</button>
           <button class="btn2 text-xs" data-act="fav" data-id="${esc(a.id)}">${favs.has(a.id) ? "♥" : "♡"}</button>
           <button class="btn2 text-xs" data-act="copy" data-id="${esc(a.id)}">Havola</button>
           ${isAdmin ? `<button class="btn2 text-xs border-amber-400" data-act="vip" data-id="${esc(a.id)}">${a.vip ? "VIP olish" : "★ VIP"}</button>` : ""}
@@ -432,6 +456,9 @@ document.addEventListener("submit", async (e) => {
 });
 
 document.addEventListener("click", async (e) => {
+  const cap = e.target.dataset?.cap;
+  if (cap) { $("#maxPrice").value = cap; render(); return; }
+
   const tpl = e.target.dataset?.tpl;
   if (tpl) {
     const f = $("#adForm");
@@ -497,6 +524,11 @@ document.addEventListener("click", async (e) => {
   }
   if (act === "exit") { isAdmin = false; $("#adminBox").classList.add("hidden"); return; }
   if (act === "reveal") { revealed.add(id); render(); return; }
+  if (act === "ask") {
+    const ad = ads.find((x) => x.id === id);
+    navigator.clipboard?.writeText(`Assalomu alaykum! "${ad?.title || "E’lon"}" hali bormi, narxi oxiri qancha?`);
+    toast("Tayyor savol nusxalandi."); return;
+  }
   if (act === "fav") { favs.has(id) ? favs.delete(id) : favs.add(id); render(); return; }
   if (act === "copy") { navigator.clipboard?.writeText(location.href + "#ad-" + id); toast("Havola nusxalandi."); return; }
   if (act === "vip" && isAdmin) {
@@ -506,7 +538,7 @@ document.addEventListener("click", async (e) => {
   }
   if (act === "del") {
     const ad = ads.find((x) => x.id === id);
-    if (!ad || !(isAdmin || (user && a.owner === user.email))) return;
+    if (!ad || !(isAdmin || (user && ad.owner === user.email))) return;
     await deleteDoc(doc(db, "ads", id));
     toast("O‘chirildi.");
   }
