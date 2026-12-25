@@ -91,8 +91,6 @@ const CATS = {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 
-const SAMPLE_ADS = [];
-
 let ads = [];
 let user = null;
 let adminPhone = "+998 90 123 45 67";
@@ -104,7 +102,7 @@ function toast(msg) {
   t.textContent = msg;
   t.classList.remove("hidden");
   clearTimeout(timer);
-  timer = setTimeout(() => t.classList.add("hidden"), 3500);
+  timer = setTimeout(() => t.classList.add("hidden"), 4000);
 }
 
 async function hash(text) {
@@ -127,7 +125,7 @@ function render() {
   const shown = ads
     .filter((a) => (cat === "all" || a.cat === cat) && (!mine || (user && a.owner === user.email)))
     .filter((a) => [a.title, a.text, a.place, a.price].join(" ").toLowerCase().includes(q))
-    .sort((a, b) => Number(b.vip) - Number(a.vip) || (b.createdAt || 0) - (a.createdAt || 0));
+    .sort((a, b) => Number(Boolean(b.vip)) - Number(Boolean(a.vip)) || (b.createdAt || 0) - (a.createdAt || 0));
 
   $("#list").innerHTML = shown.map((a) => `
     <article class="rounded-xl overflow-hidden bg-white ${a.vip ? "vip" : ""}">
@@ -138,7 +136,7 @@ function render() {
         <p class="font-semibold">${esc(a.price)}</p>
         <p class="text-sm">📍 ${esc(a.place)}</p>
         <p class="text-sm text-slate-600 whitespace-pre-line">${esc(a.text)}</p>
-        <a class="block font-semibold underline" href="tel:${esc(a.phone.replace(/[^+\d]/g, ""))}">📞 ${esc(a.phone)}</a>
+        <a class="block font-semibold underline" href="tel:${esc(String(a.phone || "").replace(/[^+\d]/g, ""))}">📞 ${esc(a.phone)}</a>
         <div class="flex flex-wrap gap-2 pt-2">
           ${isAdmin ? `<button class="btn2" data-act="vip" data-id="${esc(a.id)}">${a.vip ? "VIPni olib tashlash" : "VIP berish"}</button>` : ""}
           ${(isAdmin || (user && a.owner === user.email))
@@ -204,7 +202,7 @@ async function loadSettings() {
       if (!$("#adminBox").classList.contains("hidden")) renderAdmin();
     }
   } catch (err) {
-    toast("Sozlamalarni yuklashda xatolik.");
+    toast("Sozlamalarni yuklashda xatolik: " + (err.code || err.message));
   }
 }
 
@@ -225,7 +223,7 @@ onSnapshot(qAds, (snap) => {
   ads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   render();
 }, (err) => {
-  toast("Baza ruxsatini tekshiring (Firestore Rules).");
+  toast("Baza xatoligi: " + (err.code || err.message));
 });
 
 loadSettings();
@@ -233,40 +231,41 @@ loadSettings();
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
   const form = e.target;
-  const d = Object.fromEntries(Array.from(new FormData(form), ([k, v]) => [k, v.trim()]));
+  const d = Object.fromEntries(Array.from(new FormData(form), ([k, v]) => [k, String(v).trim()]));
 
-  if (form.id === "loginForm") {
-    if (!adminPassHash && d.p !== d.p2) return toast("Parollar bir xil emas.");
-    const h = await hash(d.p);
-    if (adminPassHash && adminPassHash !== h) return toast("Parol noto‘g‘ri.");
-    if (!adminPassHash) {
-      await saveSettings({ passHash: h });
-      adminPassHash = h;
-    }
-    isAdmin = true;
-    renderAdmin();
-    render();
-  } else if (form.id === "phoneForm") {
-    if (!validPhone(d.phone)) return toast("Telefon raqamini to‘g‘ri kiriting.");
-    await saveSettings({ phone: d.phone });
-    adminPhone = d.phone;
-    render();
-    toast("Raqam saqlandi.");
-  } else if (form.id === "passForm") {
-    if (await hash(d.old) !== adminPassHash) return toast("Eski parol noto‘g‘ri.");
-    const newHash = await hash(d.p);
-    await saveSettings({ passHash: newHash });
-    adminPassHash = newHash;
-    form.reset();
-    toast("Parol o‘zgartirildi.");
-  } else if (form.id === "adForm") {
-    if (!user) return toast("Avval Google akkaunt bilan kiring.");
-    const img = fileData || $("#url").value.trim();
-    if (!/^(https?:\/\/|data:image\/)/i.test(img)) return toast("Rasm yuklang yoki havolasini kiriting.");
-    if (!validPhone(d.phone)) return toast("Telefon raqamini to‘g‘ri kiriting.");
-    if (!d.title || !d.price || !d.place || !d.text) return toast("Barcha maydonlarni to‘ldiring.");
+  try {
+    if (form.id === "loginForm") {
+      if (!adminPassHash && d.p !== d.p2) return toast("Parollar bir xil emas.");
+      const h = await hash(d.p);
+      if (adminPassHash && adminPassHash !== h) return toast("Parol noto‘g‘ri.");
+      if (!adminPassHash) {
+        await saveSettings({ passHash: h });
+        adminPassHash = h;
+      }
+      isAdmin = true;
+      renderAdmin();
+      render();
+      toast("Admin paneliga kirdingiz.");
+    } else if (form.id === "phoneForm") {
+      if (!validPhone(d.phone)) return toast("Telefon raqamini to‘g‘ri kiriting.");
+      await saveSettings({ phone: d.phone });
+      adminPhone = d.phone;
+      render();
+      toast("Raqam saqlandi.");
+    } else if (form.id === "passForm") {
+      if (await hash(d.old) !== adminPassHash) return toast("Eski parol noto‘g‘ri.");
+      const newHash = await hash(d.p);
+      await saveSettings({ passHash: newHash });
+      adminPassHash = newHash;
+      form.reset();
+      toast("Parol o‘zgartirildi.");
+    } else if (form.id === "adForm") {
+      if (!user) return toast("Avval Google akkaunt bilan kiring.");
+      const img = fileData || $("#url").value.trim();
+      if (!/^(https?:\/\/|data:image\/)/i.test(img)) return toast("Rasm yuklang yoki havolasini kiriting.");
+      if (!validPhone(d.phone)) return toast("Telefon raqamini to‘g‘ri kiriting.");
+      if (!d.title || !d.price || !d.place || !d.text) return toast("Barcha maydonlarni to‘ldiring.");
 
-    try {
       await addDoc(collection(db, "ads"), {
         ...d,
         img,
@@ -281,9 +280,9 @@ document.addEventListener("submit", async (e) => {
       cat = "all";
       $("#q").value = "";
       toast("E’lon umumiy bazaga joylandi.");
-    } catch (err) {
-      toast("E’lonni saqlashda xatolik. Firestore qoidalarini tekshiring.");
     }
+  } catch (err) {
+    toast("Saqlashda xatolik: " + (err.code || err.message));
   }
 });
 
@@ -292,52 +291,53 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const { act, id } = b.dataset;
 
-  if (act === "googleLogin") {
-    try {
+  try {
+    if (act === "googleLogin") {
       await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch (err) {
-      toast("Google kirishda xatolik. Domen ruxsatini tekshiring.");
-    }
-    return;
-  }
-  if (act === "logout") {
-    await signOut(auth);
-    return;
-  }
-  if (act === "cat") cat = id;
-  if (act === "mine") { mine = !mine; cat = "all"; renderAuth(); }
-  if (act === "new") {
-    const box = user ? $("#formBox") : $("#auth");
-    box.classList.remove("hidden");
-    box.scrollIntoView({ behavior: "smooth" });
-    if (!user) toast("E’lon berish uchun avval Google akkaunt bilan kiring.");
-  }
-  if (act === "admin") {
-    $("#adminBox").classList.toggle("hidden");
-    await loadSettings();
-    renderAdmin();
-    $("#adminBox").scrollIntoView({ behavior: "smooth" });
-  }
-  if (act === "exit") {
-    isAdmin = false;
-    $("#adminBox").classList.add("hidden");
-  }
-  if (act === "vip" && isAdmin) {
-    const target = ads.find((a) => a.id === id);
-    if (target) {
-      await updateDoc(doc(db, "ads", id), { vip: !target.vip });
-    }
-  }
-  if (act === "del") {
-    const ad = ads.find((a) => a.id === id);
-    if (!ad || !(isAdmin || (user && ad.owner === user.email))) return;
-    if (!b.dataset.sure) {
-      b.dataset.sure = "1";
-      b.textContent = "Tasdiqlash: o‘chirilsin";
       return;
     }
-    await deleteDoc(doc(db, "ads", id));
-    toast("E’lon o‘chirildi.");
+    if (act === "logout") {
+      await signOut(auth);
+      return;
+    }
+    if (act === "cat") cat = id;
+    if (act === "mine") { mine = !mine; cat = "all"; renderAuth(); }
+    if (act === "new") {
+      const box = user ? $("#formBox") : $("#auth");
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth" });
+      if (!user) toast("E’lon berish uchun avval Google akkaunt bilan kiring.");
+    }
+    if (act === "admin") {
+      $("#adminBox").classList.toggle("hidden");
+      await loadSettings();
+      renderAdmin();
+      $("#adminBox").scrollIntoView({ behavior: "smooth" });
+    }
+    if (act === "exit") {
+      isAdmin = false;
+      $("#adminBox").classList.add("hidden");
+    }
+    if (act === "vip" && isAdmin) {
+      const target = ads.find((a) => a.id === id);
+      if (target) {
+        await updateDoc(doc(db, "ads", id), { vip: !target.vip });
+        toast(target.vip ? "VIP olib tashlandi." : "VIP berildi.");
+      }
+    }
+    if (act === "del") {
+      const ad = ads.find((a) => a.id === id);
+      if (!ad || !(isAdmin || (user && ad.owner === user.email))) return;
+      if (!b.dataset.sure) {
+        b.dataset.sure = "1";
+        b.textContent = "Tasdiqlash: o‘chirilsin";
+        return;
+      }
+      await deleteDoc(doc(db, "ads", id));
+      toast("E’lon o‘chirildi.");
+    }
+  } catch (err) {
+    toast("Amalda xatolik: " + (err.code || err.message));
   }
   render();
 });
