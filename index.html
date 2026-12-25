@@ -3,217 +3,252 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Umumiy Bozor — bepul e’lonlar</title>
+<title>Umumiy Bozor — bepul va VIP e’lonlar</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+:root {
+  --bg: #f3f7f9;
+  --card: rgba(255, 255, 255, 0.94);
+  --text: #0f2933;
+  --muted: #52606d;
+  --line: #d9e2ec;
+  --brand: #0e5a66;
+}
+body.dark {
+  --bg: #09111e;
+  --card: rgba(19, 31, 51, 0.94);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --line: #253652;
+  --brand: #14b8a6;
+}
 body {
   font-family: Onest, system-ui, sans-serif;
-  background: radial-gradient(circle at 0% 0%, #e0f2fe 0%, transparent 40%),
-              radial-gradient(circle at 100% 100%, #ccfbf1 0%, transparent 40%),
-              #f4f7f8;
+  background: radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.12), transparent 40%),
+              radial-gradient(circle at 100% 100%, rgba(20, 184, 166, 0.12), transparent 40%),
+              var(--bg);
   background-attachment: fixed;
-  color: #0f2933;
+  color: var(--text);
   min-height: 100vh;
+  transition: background 0.25s ease, color 0.25s ease;
 }
-h1, h2, h3 {
-  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+.hero {
+  background: linear-gradient(135deg, #093c46 0%, #0e6f7c 55%, #0f766e 100%);
 }
-.hero-bg {
-  background: linear-gradient(135deg, #0b4a56 0%, #0e6f7c 50%, #115e59 100%);
-  position: relative;
-  overflow: hidden;
+.box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px -10px rgba(15, 41, 51, 0.12);
 }
-.hero-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
-  background-size: 24px 24px;
-  pointer-events: none;
-}
-.card {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(15, 41, 51, 0.08);
-  box-shadow: 0 4px 20px -2px rgba(15, 41, 51, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+.ad-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .ad-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 28px -6px rgba(14, 90, 102, 0.16);
-}
-.ad-card img {
-  transition: transform 0.35s ease;
-}
-.ad-card:hover img {
-  transform: scale(1.04);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px -10px rgba(14, 90, 102, 0.2);
 }
 .inp {
   width: 100%;
-  border: 1.5px solid #cbd5e1;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 11px 14px;
-  background: #fff;
-  color: #0f2933;
+  padding: 10px 12px;
+  background: var(--card);
+  color: var(--text);
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.inp:focus {
-  border-color: #0e6f7c;
-  box-shadow: 0 0 0 3px rgba(14, 111, 124, 0.15);
-}
+.inp:focus { border-color: var(--brand); }
 .btn {
   border-radius: 12px;
-  padding: 10px 18px;
+  padding: 9px 15px;
   font-weight: 600;
   background: linear-gradient(135deg, #0e5a66, #0d9488);
   color: #fff;
   cursor: pointer;
-  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
 }
-.btn:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.32);
-}
-.btn:active {
-  transform: scale(0.98);
-}
+.btn:hover { filter: brightness(1.07); }
 .btn2 {
   border-radius: 12px;
-  padding: 9px 16px;
+  padding: 8px 13px;
   font-weight: 600;
-  border: 1.5px solid #0e5a66;
-  color: #0e5a66;
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
 }
-.btn2:hover {
-  background: #f0fdfa;
-}
-.btn-header {
-  border-radius: 12px;
-  padding: 9px 16px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.16);
+.btn2.active {
+  background: #0e5a66;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(4px);
-  cursor: pointer;
-  transition: background 0.15s ease;
+  border-color: #0e5a66;
 }
-.btn-header:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-.vip-banner {
-  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-  border: 1.5px solid #f59e0b;
-  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.14);
-}
-.vip {
+.vip-card {
   border: 2px solid #f59e0b;
-  background: linear-gradient(180deg, #fffdf4 0%, #ffffff 100%);
+  box-shadow: 0 10px 26px -8px rgba(245, 158, 11, 0.28);
 }
-.vip::before {
-  content: "";
-  display: block;
-  height: 8px;
-  background: repeating-linear-gradient(135deg, #f59e0b 0 12px, #0e5a66 12px 24px);
-}
-.vip-badge {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  letter-spacing: 0.3px;
+.vip-strip {
+  height: 6px;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24, #d97706);
 }
 </style>
 </head>
 <body class="flex flex-col">
 
-<header class="hero-bg text-white shadow-lg">
-  <div class="max-w-6xl mx-auto px-4 py-8 sm:py-10 relative z-10">
-    <div class="flex flex-wrap gap-4 justify-between items-center">
+<header class="hero text-white shadow-lg">
+  <div class="max-w-6xl mx-auto px-4 py-7 space-y-4">
+    <div class="flex flex-wrap gap-3 justify-between items-center">
       <div>
-        <span class="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">
-          Bepul e’lonlar platformasi
+        <span class="inline-block text-xs font-semibold bg-white/15 px-3 py-1 rounded-full mb-1.5">
+          Tez · Qulay · Bepul va VIP
         </span>
-        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight">Umumiy Bozor</h1>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Umumiy Bozor</h1>
+        <p class="text-sm text-teal-100 mt-0.5">
+          E’lonlar: <b id="statTotal">0</b> · Bugun: <b id="statToday">0</b> · VIP aloqa:
+          <a id="vipPhone" class="underline font-bold"></a>
+        </p>
       </div>
-      <div class="flex gap-2.5">
-        <button class="bg-white text-[#0b4a56] hover:bg-teal-50 font-bold rounded-xl px-4 py-2.5 shadow-md transition" data-act="new">
-          + E’lon berish
+      <div class="flex flex-wrap gap-2">
+        <button class="bg-white text-[#093c46] font-bold rounded-xl px-4 py-2.5 shadow cursor-pointer" data-act="new">
+          + Tez e’lon berish
         </button>
-        <button class="btn-header" data-act="admin">Admin panel</button>
+        <button class="btn2 text-slate-900" data-act="admin">Admin panel</button>
+        <button class="btn2 text-slate-900" data-act="theme" title="Tungi/Kunduzgi rejim">🌓</button>
       </div>
     </div>
-    <p class="mt-3 mb-5 text-teal-100 text-base sm:text-lg max-w-xl">
-      Dars, ish, xizmat va buyumlaringizni tez va oson bepul e’lon qiling.
-    </p>
-    <div class="relative max-w-2xl">
-      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">🔍</span>
-      <input id="q" type="search" class="inp pl-10 py-3 shadow-md border-0 text-[#0f2933]" placeholder="Qidirish: ingliz tili, usta, Chilonzor…">
+
+    <div class="grid sm:grid-cols-4 gap-2.5 text-slate-900">
+      <input id="q" type="search" class="inp sm:col-span-2" placeholder="Qidiruv: dars, ish, usta, avto, uy...">
+      <select id="cityFilter" class="inp">
+        <option value="">Barcha hududlar</option>
+        <option value="Samarqand">Samarqand</option>
+        <option value="Toshkent">Toshkent</option>
+        <option value="Buxoro">Buxoro</option>
+        <option value="Andijon">Andijon</option>
+      </select>
+      <select id="sortBy" class="inp">
+        <option value="new">Saralash: Yangilari</option>
+        <option value="cheap">Arzonidan</option>
+        <option value="expensive">Qimmatidan</option>
+      </select>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-slate-900">
+      <input id="minPrice" type="number" min="0" class="inp" placeholder="Narx dan">
+      <input id="maxPrice" type="number" min="0" class="inp" placeholder="Narx gacha">
+      <button class="btn2" data-toggle="free">Bepul</button>
+      <button class="btn2" data-toggle="neg">Kelishiladi</button>
+      <button class="btn2" data-toggle="vipOnly">★ Faqat VIP</button>
+      <button class="btn2" data-act="resetFilters">Tozalash</button>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <nav id="tabs" class="flex flex-wrap gap-1.5"></nav>
+      <div class="flex gap-1.5 text-slate-900">
+        <button class="btn2" data-act="viewGrid">Katak</button>
+        <button class="btn2" data-act="viewList">Ro‘yxat</button>
+      </div>
     </div>
   </div>
 </header>
 
-<main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
-  <div class="vip-banner rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <span class="text-2xl">⭐</span>
-      <p class="text-sm sm:text-base text-amber-950">
-        E’loningizni eng yuqoriga chiqarish (<b>VIP</b>) uchun adminga qo‘ng‘iroq qiling:
-        <a id="vipPhone" class="font-bold underline ml-1 text-amber-900 hover:text-amber-700"></a>
-      </p>
+<main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-5 flex-1">
+  <!-- VIP tariflar va afzallik bloki -->
+  <section class="box rounded-2xl p-4 sm:p-5 border-amber-400/70">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <h2 class="text-lg font-extrabold text-amber-600">★ VIP E’lon — Eng tepada va ko‘proq ko‘rish</h2>
+        <p class="text-xs text-[var(--muted)]">OLX’dagi kabi sahifada yo‘qolib ketmaydi — oltin hoshiya bilan eng yuqorida turadi.</p>
+      </div>
+      <a id="vipCallBtn" class="btn text-sm">VIP ulashga qo‘ng‘iroq</a>
     </div>
-  </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-sm">
+      <div class="box rounded-xl p-2.5">
+        <div class="font-bold">1 kunlik VIP</div>
+        <div class="text-amber-600 font-extrabold">5 000 so‘m</div>
+      </div>
+      <div class="box rounded-xl p-2.5">
+        <div class="font-bold">3 kunlik VIP</div>
+        <div class="text-amber-600 font-extrabold">12 000 so‘m</div>
+      </div>
+      <div class="box rounded-xl p-2.5">
+        <div class="font-bold">7 kunlik VIP</div>
+        <div class="text-amber-600 font-extrabold">25 000 so‘m</div>
+      </div>
+      <div class="box rounded-xl p-2.5">
+        <div class="font-bold">30 kunlik VIP</div>
+        <div class="text-amber-600 font-extrabold">70 000 so‘m</div>
+      </div>
+    </div>
+  </section>
 
-  <section id="auth" class="card rounded-2xl p-5"></section>
-  <section id="adminBox" class="card rounded-2xl p-5 hidden"></section>
+  <section id="auth" class="box rounded-2xl p-4"></section>
+  <section id="adminBox" class="box rounded-2xl p-4 hidden"></section>
 
-  <section id="formBox" class="card rounded-2xl p-5 sm:p-6 hidden">
-    <h2 class="text-2xl font-extrabold mb-2">Yangi e’lon joylash</h2>
-    <p class="text-xs sm:text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
-      Saytda har qanday <b>noqonuniy ish</b>, taqiqlangan buyum/modda (qurol, narkotik, firibgarlik, noqonuniy xizmatlar) va haqoratli ma’lumot joylash qat’iyan taqiqlanadi.
+  <section id="formBox" class="box rounded-2xl p-5 hidden">
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+      <h2 class="text-xl font-extrabold">Yangi e’lon joylash (1 daqiqada)</h2>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" class="btn2 text-xs" data-tpl="dars">Repetitor shabloni</button>
+        <button type="button" class="btn2 text-xs" data-tpl="ish">Ish/Xizmat shabloni</button>
+        <button type="button" class="btn2 text-xs" data-tpl="avto">Avto/Buyum shabloni</button>
+      </div>
+    </div>
+
+    <p class="text-xs mb-3 text-amber-600">
+      Noqonuniy faoliyat, taqiqlangan buyum/modda yoki shubhali takliflar taqiqlanadi.
     </p>
-    <form id="adForm" class="grid sm:grid-cols-2 gap-3.5">
-      <input class="inp" name="title" required maxlength="80" placeholder="Sarlavha">
+
+    <form id="adForm" class="grid sm:grid-cols-2 gap-3">
+      <input class="inp" name="title" required maxlength="80" placeholder="Sarlavha (masalan: Ingliz tili darsi)">
       <select class="inp" name="cat" required></select>
-      <input class="inp" name="price" required maxlength="40" placeholder="Narx (masalan: 200 000 so‘m)">
-      <input class="inp" name="place" required maxlength="80" placeholder="Hudud / manzil">
+      <input class="inp" name="priceNum" type="number" min="0" placeholder="Narx (so‘m)">
+      <select class="inp" name="priceType">
+        <option value="fixed">Aniq narx</option>
+        <option value="free">Bepul</option>
+        <option value="neg">Kelishiladi</option>
+      </select>
+      <select class="inp" name="city" required>
+        <option value="Samarqand">Samarqand</option>
+        <option value="Toshkent">Toshkent</option>
+        <option value="Buxoro">Buxoro</option>
+        <option value="Andijon">Andijon</option>
+      </select>
+      <input class="inp" name="place" required maxlength="80" placeholder="Tuman / mo‘ljal">
       <input class="inp" name="phone" type="tel" required placeholder="Telefon: +998 90 123 45 67">
-      <input class="inp" id="url" type="url" placeholder="Rasm havolasi (URL)">
-      <label class="sm:col-span-2 text-sm text-slate-600 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3 cursor-pointer hover:bg-slate-100 transition">
-        <span class="font-semibold text-[#0e5a66]">Qurilmadan rasm yuklang</span> (yoki yuqoriga URL kiriting)
-        <input id="file" type="file" accept="image/*" class="block mt-2 text-xs">
+      <input class="inp" name="tg" placeholder="Telegram (@username)">
+      <input class="inp sm:col-span-2" id="url" type="url" placeholder="Rasm havolasi (URL)">
+      <label class="sm:col-span-2 text-sm box rounded-xl p-3 cursor-pointer">
+        <span>Qurilmadan rasm yuklash (avtomatik siqiladi)</span>
+        <input id="file" type="file" accept="image/*" class="block mt-1.5 text-xs">
       </label>
-      <img id="preview" alt="Tanlangan rasm" class="hidden max-h-52 rounded-xl sm:col-span-2 object-cover border">
-      <textarea class="inp sm:col-span-2" name="text" rows="3" required maxlength="800" placeholder="Batafsil izoh"></textarea>
-      <label class="sm:col-span-2 flex items-start gap-2.5 text-sm text-slate-700 bg-slate-50 rounded-xl p-3 border border-slate-200 cursor-pointer">
-        <input type="checkbox" name="agreeRules" required class="mt-1 w-4 h-4 accent-[#0e5a66]">
-        <span>Men e’lonimda <b>noqonuniy ish</b>, taqiqlangan mahsulot/xizmat yoki begona shaxsning shaxsiy ma’lumotlari yo‘qligini tasdiqlayman va qoidalar buzilsa e’lon o‘chirilishiga roziman.</span>
+      <img id="preview" alt="Rasm ko‘rinishi" class="hidden max-h-44 rounded-xl sm:col-span-2 object-cover">
+      <textarea class="inp sm:col-span-2" name="text" rows="3" required maxlength="800" placeholder="Batafsil ma’lumot..."></textarea>
+      <label class="sm:col-span-2 flex items-center gap-2 text-sm">
+        <input type="checkbox" name="agreeRules" required>
+        <span>Qoidalarga roziman (noqonuniy ish yoki taqiqlangan mahsulot yo‘q).</span>
       </label>
-      <button class="btn sm:col-span-2 py-3 text-base">E’lonni joylash</button>
+      <button class="btn sm:col-span-2 py-3">E’lonni joylash</button>
     </form>
   </section>
 
-  <nav id="tabs" class="flex flex-wrap gap-2" aria-label="Bo‘limlar"></nav>
-  <div id="list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  <div class="flex flex-wrap gap-2">
+    <button class="btn2 active" data-tab="all">Barcha e’lonlar</button>
+    <button class="btn2" data-tab="fav">Sevimlilar (<span id="favCount">0</span>)</button>
+    <button class="btn2" data-tab="seen">Ko‘rilganlar (<span id="seenCount">0</span>)</button>
+  </div>
+
+  <div id="list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+  <footer class="box rounded-2xl p-4 text-xs text-[var(--muted)] space-y-1">
+    <p class="font-bold text-[var(--text)]">Qoidalar va xavfsizlik:</p>
+    <p>Noqonuniy faoliyat, taqiqlangan mahsulot/xizmat va firibgarlik taqiqlanadi. Oldindan shubhali to‘lov o‘tkazmang.</p>
+  </footer>
 </main>
 
-<footer class="mt-10 border-t border-slate-200/80 bg-white/70 backdrop-blur-sm">
-  <div class="max-w-6xl mx-auto px-4 py-6 text-sm text-slate-600 space-y-2">
-    <p class="font-bold text-[#0f2933]">Sayt qoidalari (noqonuniy faoliyat taqiqlanadi):</p>
-    <p>Saytda har qanday noqonuniy ish, qonun bilan taqiqlangan tovar yoki xizmatlar (jumladan qurol, narkotik yoki kuchli ta’sir qiluvchi moddalar, firibgarlik, zo‘ravonlik yoki haqoratli matnlar) hamda begona shaxslarning ruxsatisiz shaxsiy ma’lumotlarini joylash qat’iyan taqiqlanadi. Qoidalarga zid e’lonlar administrator tomonidan ogohlantirishsiz o‘chiriladi.</p>
-    <p class="text-xs text-slate-400 pt-2">© 2026 Umumiy Bozor</p>
-  </div>
-</footer>
-
-<div id="toast" role="status" class="fixed bottom-4 left-4 right-4 sm:left-auto bg-[#0f2933] text-white rounded-xl px-5 py-3 shadow-xl hidden z-50"></div>
+<div id="toast" class="fixed bottom-4 left-4 bg-slate-900 text-white rounded-xl px-4 py-2.5 hidden z-50 shadow-lg"></div>
+<div id="lightbox" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50" onclick="this.classList.add('hidden');this.classList.remove('flex')">
+  <img id="lightboxImg" alt="Katta rasm" class="max-h-[88vh] max-w-[92vw] rounded-xl">
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -237,338 +272,322 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const CATS = {
-  talim: "Ta’lim",
-  ish: "Ish va Xizmatlar",
-  texnika: "Texnika",
-  savdo: "Savdo / Boshqa"
+  dars: "Dars",
+  ish: "Ish",
+  xizmat: "Xizmat",
+  buyum: "Buyum",
+  mulk: "Ko‘chmas mulk",
+  avto: "Avto"
 };
-const BLOCKED_TERMS = [
-  "qurol", "o‘qotar", "oqotar", "patron", "portlovchi", "granata",
-  "narkotik", "giyohvand", "gashish", "geroin", "kokain", "amfetamin",
-  "firibgarlik", "karta parol", "cvv", "soxta hujjat"
-];
+const BLOCKED = ["qurol", "o‘qotar", "oqotar", "patron", "narkotik", "giyohvand", "firibgarlik", "karta parol", "cvv"];
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : (Number(a.priceNum || 0).toLocaleString("ru-RU") + " so‘m");
 
-function hasBlockedContent(text) {
-  const norm = String(text || "").toLowerCase().replace(/[’ʻ`]/g, "‘");
-  return BLOCKED_TERMS.some((term) => norm.includes(term));
+let ads = [], user = null, isAdmin = false, adminPhone = "+998 90 123 45 67", adminPassHash = null;
+let cat = "all", listMode = "all", view = "grid", fileData = "", revealed = new Set(), timer;
+let favs = new Set(JSON.parse(localStorage.getItem("ub_fav") || "[]"));
+let seen = JSON.parse(localStorage.getItem("ub_seen") || "[]");
+let toggles = { free: false, neg: false, vipOnly: false };
+
+function toast(m) {
+  const t = $("#toast"); t.textContent = m; t.classList.remove("hidden");
+  clearTimeout(timer); timer = setTimeout(() => t.classList.add("hidden"), 3500);
 }
-
-let ads = [];
-let user = null;
-let adminPhone = "+998 90 123 45 67";
-let adminPassHash = null;
-let cat = "all", mine = false, isAdmin = false, fileData = "", timer;
-
-function toast(msg) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.classList.remove("hidden");
-  clearTimeout(timer);
-  timer = setTimeout(() => t.classList.add("hidden"), 4000);
-}
-
 async function hash(text) {
-  if (window.crypto && crypto.subtle) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
-  }
-  return btoa(encodeURIComponent(text));
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+function saveLocal() {
+  localStorage.setItem("ub_fav", JSON.stringify([...favs]));
+  localStorage.setItem("ub_seen", JSON.stringify(seen.slice(0, 20)));
+  $("#favCount").textContent = favs.size;
+  $("#seenCount").textContent = seen.length;
 }
 
 function render() {
-  const q = $("#q").value.trim().toLowerCase();
+  saveLocal();
+  const telHref = "tel:" + adminPhone.replace(/[^+\d]/g, "");
   $("#vipPhone").textContent = adminPhone;
-  $("#vipPhone").href = "tel:" + adminPhone.replace(/[^+\d]/g, "");
+  $("#vipPhone").href = telHref;
+  $("#vipCallBtn").href = telHref;
+
+  const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
+  $("#statTotal").textContent = ads.length;
+  $("#statToday").textContent = ads.filter((a) => (a.createdAt || 0) >= startOfDay.getTime()).length;
 
   $("#tabs").innerHTML = Object.entries({ all: "Barchasi", ...CATS }).map(([k, v]) =>
-    `<button class="${k === cat ? "btn" : "btn2"}" data-act="cat" data-id="${k}" aria-pressed="${k === cat}">${v}</button>`
+    `<button class="btn2 ${k === cat ? "active" : ""}" data-cat="${k}">${v}</button>`
   ).join("");
 
-  const shown = ads
-    .filter((a) => (cat === "all" || a.cat === cat) && (!mine || (user && a.owner === user.email)))
-    .filter((a) => [a.title, a.text, a.place, a.price].join(" ").toLowerCase().includes(q))
-    .sort((a, b) => Number(Boolean(b.vip)) - Number(Boolean(a.vip)) || (b.createdAt || 0) - (a.createdAt || 0));
+  Object.entries(toggles).forEach(([k, v]) => {
+    document.querySelector(`[data-toggle="${k}"]`)?.classList.toggle("active", v);
+  });
 
-  $("#list").innerHTML = shown.map((a) => `
-    <article class="card ad-card rounded-2xl overflow-hidden flex flex-col ${a.vip ? "vip" : ""}">
-      <div class="overflow-hidden bg-slate-200 h-48 relative">
-        <img src="${esc(a.img)}" alt="${esc(a.title)}" class="w-full h-full object-cover">
-        ${a.vip ? `<span class="vip-badge absolute top-3 left-3 shadow">★ VIP</span>` : ""}
-      </div>
-      <div class="p-4 flex flex-col flex-1 space-y-1.5 break-words">
-        <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">${esc(CATS[a.cat] || "")}</p>
-        <h3 class="text-lg font-extrabold leading-snug">${esc(a.title)}</h3>
-        <p class="text-lg font-bold text-[#0e5a66]">${esc(a.price)}</p>
-        <p class="text-sm text-slate-600">📍 ${esc(a.place)}</p>
-        <p class="text-sm text-slate-600 whitespace-pre-line flex-1 pt-1">${esc(a.text)}</p>
-        <div class="pt-3 mt-2 border-t border-slate-100 space-y-2">
-          <a class="inline-flex items-center gap-1.5 font-semibold text-[#0e5a66] hover:underline" href="tel:${esc(String(a.phone || "").replace(/[^+\d]/g, ""))}">📞 ${esc(a.phone)}</a>
-          <div class="flex flex-wrap gap-2">
-            ${isAdmin ? `<button class="btn2 text-xs py-1.5 px-3" data-act="vip" data-id="${esc(a.id)}">${a.vip ? "VIPni olib tashlash" : "VIP berish"}</button>` : ""}
-            ${(isAdmin || (user && a.owner === user.email))
-              ? `<button class="btn2 text-xs py-1.5 px-3 border-red-300 text-red-600 hover:bg-red-50" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>`
-              : ""}
-          </div>
+  const q = $("#q").value.trim().toLowerCase();
+  const city = $("#cityFilter").value;
+  const minP = Number($("#minPrice").value || 0);
+  const maxP = Number($("#maxPrice").value || 0);
+  const sort = $("#sortBy").value;
+
+  const items = ads
+    .filter((a) => {
+      if (cat !== "all" && a.cat !== cat) return false;
+      if (listMode === "fav" && !favs.has(a.id)) return false;
+      if (listMode === "seen" && !seen.includes(a.id)) return false;
+      if (city && a.city !== city) return false;
+      if (toggles.free && a.priceType !== "free") return false;
+      if (toggles.neg && a.priceType !== "neg") return false;
+      if (toggles.vipOnly && !a.vip) return false;
+      if ((minP || maxP) && a.priceType !== "fixed") return false;
+      if (minP && Number(a.priceNum || 0) < minP) return false;
+      if (maxP && Number(a.priceNum || 0) > maxP) return false;
+      if (q && ![a.title, a.text, a.place, a.city].join(" ").toLowerCase().includes(q)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const vipDiff = Number(Boolean(b.vip)) - Number(Boolean(a.vip));
+      if (vipDiff !== 0) return vipDiff;
+      if (sort === "cheap") return Number(a.priceNum || 0) - Number(b.priceNum || 0);
+      if (sort === "expensive") return Number(b.priceNum || 0) - Number(a.priceNum || 0);
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+  $("#list").className = view === "grid" ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-4" : "space-y-3";
+  $("#list").innerHTML = items.map((a) => {
+    const showPhone = revealed.has(a.id);
+    const tgClean = String(a.tg || "").replace(/^@/, "");
+    const cleanTel = String(a.phone || "").replace(/[^+\d]/g, "");
+    const quickMsg = encodeURIComponent(`Assalomu alaykum! "${a.title}" e’loni bo‘yicha yozayotgan edim.`);
+    return `
+    <article class="box ad-card rounded-2xl overflow-hidden ${a.vip ? "vip-card" : ""} ${view === "list" ? "sm:flex" : ""}" data-open="${esc(a.id)}">
+      ${a.vip ? `<div class="vip-strip"></div>` : ""}
+      <img src="${esc(a.img)}" alt="${esc(a.title)}" class="${view === "list" ? "w-full sm:w-56 h-44" : "w-full h-44"} object-cover cursor-pointer" data-zoom="${esc(a.img)}">
+      <div class="p-4 flex-1 space-y-1.5">
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          ${a.vip ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-bold">★ VIP</span>` : ""}
+          <span class="px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-600 font-semibold">${esc(CATS[a.cat] || a.cat)}</span>
+        </div>
+        <h3 class="text-lg font-extrabold">${esc(a.title)}</h3>
+        <p class="font-bold text-lg text-[#0d9488]">${esc(fmtPrice(a))}</p>
+        <p class="text-xs text-[var(--muted)]">📍 ${esc(a.city)}, ${esc(a.place)}</p>
+        <p class="text-sm whitespace-pre-line">${esc(a.text)}</p>
+        <div class="pt-2 flex flex-wrap gap-1.5">
+          <button class="btn2 text-xs" data-act="reveal" data-id="${esc(a.id)}">${showPhone ? esc(a.phone) : "Raqamni ochish"}</button>
+          ${showPhone ? `<a class="btn text-xs" href="tel:${esc(cleanTel)}">Qo‘ng‘iroq</a>` : ""}
+          ${tgClean ? `<a class="btn2 text-xs" target="_blank" rel="noopener" href="https://t.me/${esc(tgClean)}?text=${quickMsg}">Telegram xabar</a>` : ""}
+          <button class="btn2 text-xs" data-act="msg" data-id="${esc(a.id)}">Tayyor matn</button>
+          <button class="btn2 text-xs" data-act="fav" data-id="${esc(a.id)}">${favs.has(a.id) ? "♥" : "♡"}</button>
+          <button class="btn2 text-xs" data-act="copy" data-id="${esc(a.id)}">Havola</button>
+          ${isAdmin ? `<button class="btn2 text-xs border-amber-400" data-act="vip" data-id="${esc(a.id)}">${a.vip ? "VIP olish" : "★ VIP qilish"}</button>` : ""}
+          ${(isAdmin || (user && a.owner === user.email)) ? `<button class="btn2 text-xs text-red-600" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>` : ""}
         </div>
       </div>
-    </article>`
-  ).join("") || `<div class="col-span-full card rounded-2xl text-center py-12 text-slate-500">Hozircha e’lon yo‘q. Birinchi e’lonni siz joylang!</div>`;
+    </article>`;
+  }).join("") || `<p class="box rounded-2xl p-8 text-center text-[var(--muted)] col-span-full">Mos e’lon topilmadi.</p>`;
 }
 
 function renderAuth() {
-  const box = $("#auth");
-  if (user) {
-    box.innerHTML = `<div class="flex flex-wrap gap-3 items-center">
-      <span class="w-11 h-11 rounded-full bg-gradient-to-br from-[#0e5a66] to-teal-500 text-white grid place-items-center font-bold text-lg shadow">${esc((user.name || user.email)[0].toUpperCase())}</span>
-      <div class="mr-auto break-all"><b class="text-base">${esc(user.name || user.email)}</b><br><span class="text-sm text-slate-500">${esc(user.email)}</span></div>
-      <button class="${mine ? "btn" : "btn2"}" data-act="mine">${mine ? "Hamma e’lonlar" : "Mening e’lonlarim"}</button>
-      <button class="btn2" data-act="logout">Chiqish</button>
-    </div>`;
-    return;
-  }
-
-  box.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 class="text-xl font-extrabold">Google akkaunt bilan kirish</h2>
-        <p class="text-sm text-slate-500">E’lon berish va ularni boshqarish uchun kiring.</p>
-      </div>
-      <button class="btn" data-act="googleLogin">Google orqali kirish</button>
-    </div>`;
+  $("#auth").innerHTML = user
+    ? `<div class="flex flex-wrap gap-3 items-center justify-between">
+        <div><b>${esc(user.name)}</b> <span class="text-xs text-[var(--muted)]">(${esc(user.email)})</span></div>
+        <button class="btn2" data-act="logout">Chiqish</button>
+      </div>`
+    : `<div class="flex flex-wrap gap-3 items-center justify-between">
+        <span class="text-sm">E’lon joylash uchun Google akkaunt bilan kiring:</span>
+        <button class="btn" data-act="googleLogin">Google orqali kirish</button>
+      </div>`;
 }
 
 function renderAdmin() {
   const first = !adminPassHash;
-  $("#adminBox").innerHTML = !isAdmin ? `
-    <h2 class="text-xl font-extrabold mb-3">${first ? "Yangi admin parolini o‘rnating" : "Admin paneliga kirish"}</h2>
-    <form id="loginForm" class="flex flex-col sm:flex-row gap-2.5">
-      <input class="inp" name="p" type="password" required minlength="6" placeholder="Parol (kamida 6 belgi)">
-      ${first ? `<input class="inp" name="p2" type="password" required placeholder="Parolni takrorlang">` : ""}
-      <button class="btn shrink-0">${first ? "Saqlash" : "Kirish"}</button>
-    </form>` : `
-    <h2 class="text-xl font-extrabold mb-1">Admin paneli</h2>
-    <p class="text-sm text-slate-500 mb-4">VIP berish va o‘chirish tugmalari har bir e’lon ostida turadi.</p>
-    <form id="phoneForm" class="flex flex-col sm:flex-row gap-2.5 mb-2.5">
-      <input class="inp" name="phone" type="tel" required value="${esc(adminPhone)}" aria-label="VIP telefon raqami">
-      <button class="btn shrink-0">Raqamni saqlash</button>
-    </form>
-    <form id="passForm" class="flex flex-col sm:flex-row gap-2.5 mb-4">
-      <input class="inp" name="old" type="password" required placeholder="Eski parol">
-      <input class="inp" name="p" type="password" required minlength="6" placeholder="Yangi parol">
-      <button class="btn shrink-0">Parolni o‘zgartirish</button>
-    </form>
-    <button class="btn2" data-act="exit">Admin paneldan chiqish</button>`;
+  $("#adminBox").innerHTML = !isAdmin
+    ? `<h2 class="text-lg font-extrabold mb-2">${first ? "Yangi admin parolini o‘rnating" : "Admin panelga kirish"}</h2>
+       <form id="loginForm" class="flex flex-col sm:flex-row gap-2">
+         <input class="inp" name="p" type="password" required minlength="6" placeholder="Parol">
+         ${first ? `<input class="inp" name="p2" type="password" required placeholder="Parolni takrorlang">` : ""}
+         <button class="btn">Kirish</button>
+       </form>`
+    : `<div class="space-y-3">
+         <h2 class="text-lg font-extrabold">Admin panel (VIP va boshqaruv)</h2>
+         <form id="phoneForm" class="flex gap-2">
+           <input class="inp" name="phone" required value="${esc(adminPhone)}">
+           <button class="btn">VIP raqamni saqlash</button>
+         </form>
+         <button class="btn2" data-act="exit">Chiqish</button>
+       </div>`;
 }
-
-const validPhone = (p) => /^\+?[\d\s()-]+$/.test(p) && p.replace(/\D/g, "").length >= 9;
 
 async function loadSettings() {
-  try {
-    const snap = await getDoc(doc(db, "settings", "main"));
-    if (snap.exists()) {
-      const data = snap.data();
-      if (data.phone) adminPhone = data.phone;
-      if (data.passHash) adminPassHash = data.passHash;
-      render();
-      if (!$("#adminBox").classList.contains("hidden")) renderAdmin();
-    }
-  } catch (err) {
-    toast("Sozlamalarni yuklashda xatolik: " + (err.code || err.message));
+  const snap = await getDoc(doc(db, "settings", "main"));
+  if (snap.exists()) {
+    const d = snap.data();
+    if (d.phone) adminPhone = d.phone;
+    if (d.passHash) adminPassHash = d.passHash;
+    render();
+    if (!$("#adminBox").classList.contains("hidden")) renderAdmin();
   }
-}
-
-async function saveSettings(patch) {
-  await setDoc(doc(db, "settings", "main"), patch, { merge: true });
 }
 
 onAuthStateChanged(auth, (u) => {
   user = u ? { name: u.displayName || u.email, email: (u.email || "").toLowerCase() } : null;
-  mine = false;
   if (!user) $("#formBox").classList.add("hidden");
   renderAuth();
   render();
 });
 
-const qAds = query(collection(db, "ads"), orderBy("createdAt", "desc"));
-onSnapshot(qAds, (snap) => {
+onSnapshot(query(collection(db, "ads"), orderBy("createdAt", "desc")), (snap) => {
   ads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   render();
-}, (err) => {
-  toast("Baza xatoligi: " + (err.code || err.message));
-});
+}, (err) => toast("Baza xatosi: " + (err.code || err.message)));
 
 loadSettings();
 
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const form = e.target;
-  const d = Object.fromEntries(Array.from(new FormData(form), ([k, v]) => [k, String(v).trim()]));
-
+  const f = e.target;
+  const d = Object.fromEntries(new FormData(f).entries());
   try {
-    if (form.id === "loginForm") {
-      if (!adminPassHash && d.p !== d.p2) return toast("Parollar bir xil emas.");
+    if (f.id === "loginForm") {
+      if (!adminPassHash && d.p !== d.p2) return toast("Parollar mos emas.");
       const h = await hash(d.p);
       if (adminPassHash && adminPassHash !== h) return toast("Parol noto‘g‘ri.");
-      if (!adminPassHash) {
-        await saveSettings({ passHash: h });
-        adminPassHash = h;
-      }
-      isAdmin = true;
-      renderAdmin();
-      render();
-      toast("Admin paneliga kirdingiz.");
-    } else if (form.id === "phoneForm") {
-      if (!validPhone(d.phone)) return toast("Telefon raqamini to‘g‘ri kiriting.");
-      await saveSettings({ phone: d.phone });
-      adminPhone = d.phone;
-      render();
-      toast("Raqam saqlandi.");
-    } else if (form.id === "passForm") {
-      if (await hash(d.old) !== adminPassHash) return toast("Eski parol noto‘g‘ri.");
-      const newHash = await hash(d.p);
-      await saveSettings({ passHash: newHash });
-      adminPassHash = newHash;
-      form.reset();
-      toast("Parol o‘zgartirildi.");
-    } else if (form.id === "adForm") {
-      if (!user) return toast("Avval Google akkaunt bilan kiring.");
-      if (!form.agreeRules.checked) return toast("Noqonuniy ish taqiqlanganini tasdiqlang.");
+      if (!adminPassHash) { await setDoc(doc(db, "settings", "main"), { passHash: h }, { merge: true }); adminPassHash = h; }
+      isAdmin = true; renderAdmin(); render(); toast("Admin panel ochildi.");
+    } else if (f.id === "phoneForm") {
+      await setDoc(doc(db, "settings", "main"), { phone: d.phone.trim() }, { merge: true });
+      adminPhone = d.phone.trim(); render(); toast("VIP raqam saqlandi.");
+    } else if (f.id === "adForm") {
+      if (!user) return toast("Avval Google orqali kiring.");
+      if (!f.agreeRules.checked) return toast("Qoidalarga rozilik bering.");
       const img = fileData || $("#url").value.trim();
-      if (!/^(https?:\/\/|data:image\/)/i.test(img)) return toast("Rasm yuklang yoki havolasini kiriting.");
-      if (!validPhone(d.phone)) return toast("Telefon raqamini to‘g‘ri kiriting.");
-      if (!d.title || !d.price || !d.place || !d.text) return toast("Barcha maydonlarni to‘ldiring.");
-      if (hasBlockedContent([d.title, d.text, d.place].join(" "))) {
-        return toast("Noqonuniy yoki taqiqlangan mazmunli e’lon joylab bo‘lmaydi.");
-      }
+      if (!/^(https?:\/\/|data:image\/)/i.test(img)) return toast("Rasm URL kiriting yoki rasm yuklang.");
+      const textBlob = [d.title, d.text, d.place].join(" ").toLowerCase();
+      if (BLOCKED.some((w) => textBlob.includes(w))) return toast("Taqiqlangan so‘zlar aniqlandi.");
 
       await addDoc(collection(db, "ads"), {
-        title: d.title,
-        cat: d.cat,
-        price: d.price,
-        place: d.place,
-        phone: d.phone,
-        text: d.text,
-        img,
-        vip: false,
-        owner: user.email,
-        createdAt: Date.now()
+        title: d.title.trim(), cat: d.cat, priceNum: Number(d.priceNum || 0), priceType: d.priceType,
+        city: d.city, place: d.place.trim(), phone: d.phone.trim(), tg: d.tg.trim(),
+        text: d.text.trim(), img, vip: false, owner: user.email, createdAt: Date.now()
       });
-      form.reset();
-      setPreview("");
-      fileData = "";
-      $("#formBox").classList.add("hidden");
-      cat = "all";
-      $("#q").value = "";
-      toast("E’lon umumiy bazaga joylandi.");
+      f.reset(); fileData = ""; $("#preview").classList.add("hidden"); $("#formBox").classList.add("hidden");
+      toast("E’lon joylandi!");
     }
-  } catch (err) {
-    toast("Saqlashda xatolik: " + (err.code || err.message));
-  }
+  } catch (err) { toast("Xatolik: " + (err.code || err.message)); }
 });
 
 document.addEventListener("click", async (e) => {
+  const tpl = e.target.dataset?.tpl;
+  if (tpl) {
+    const f = $("#adForm");
+    if (tpl === "dars") {
+      f.title.value = "Repetitor darslari (onlayn va oflayn)";
+      f.cat.value = "dars"; f.priceType.value = "fixed"; f.priceNum.value = "120000";
+      f.place.value = "Markaz"; f.text.value = "Tushunarli va natijaga yo‘naltirilgan darslar. Birinchi dars tanishuv.";
+    } else if (tpl === "ish") {
+      f.title.value = "Xizmat / ish taklifi";
+      f.cat.value = "ish"; f.priceType.value = "neg"; f.priceNum.value = "";
+      f.place.value = "Shahar bo‘ylab"; f.text.value = "Tez va sifatli xizmat. Batafsil ma’lumot telefon yoki Telegram orqali.";
+    } else {
+      f.title.value = "Holati yaxshi taklif";
+      f.cat.value = "avto"; f.priceType.value = "neg"; f.priceNum.value = "";
+      f.place.value = "Markaz"; f.text.value = "Holati yaxshi, hujjatlari joyida. Kelishilgan narxda.";
+    }
+    toast("Tayyor shablon to‘ldirildi.");
+    return;
+  }
+
+  const zoomSrc = e.target.dataset?.zoom;
+  if (zoomSrc) {
+    $("#lightboxImg").src = zoomSrc;
+    $("#lightbox").classList.remove("hidden");
+    $("#lightbox").classList.add("flex");
+    return;
+  }
+
+  const art = e.target.closest("[data-open]");
+  if (art && !e.target.closest("button,a")) {
+    const id = art.dataset.open;
+    if (!seen.includes(id)) { seen.unshift(id); saveLocal(); }
+  }
+
+  const tgBtn = e.target.closest("[data-toggle]");
+  if (tgBtn) { toggles[tgBtn.dataset.toggle] = !toggles[tgBtn.dataset.toggle]; render(); return; }
+
+  const catBtn = e.target.closest("[data-cat]");
+  if (catBtn) { cat = catBtn.dataset.cat; render(); return; }
+
+  const tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn) {
+    listMode = tabBtn.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach((el) => el.classList.toggle("active", el.dataset.tab === listMode));
+    render(); return;
+  }
+
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const { act, id } = b.dataset;
 
-  try {
-    if (act === "googleLogin") {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-      return;
-    }
-    if (act === "logout") {
-      await signOut(auth);
-      return;
-    }
-    if (act === "cat") cat = id;
-    if (act === "mine") { mine = !mine; cat = "all"; renderAuth(); }
-    if (act === "new") {
-      const box = user ? $("#formBox") : $("#auth");
-      box.classList.remove("hidden");
-      box.scrollIntoView({ behavior: "smooth" });
-      if (!user) toast("E’lon berish uchun avval Google akkaunt bilan kiring.");
-    }
-    if (act === "admin") {
-      $("#adminBox").classList.toggle("hidden");
-      await loadSettings();
-      renderAdmin();
-      $("#adminBox").scrollIntoView({ behavior: "smooth" });
-    }
-    if (act === "exit") {
-      isAdmin = false;
-      $("#adminBox").classList.add("hidden");
-    }
-    if (act === "vip" && isAdmin) {
-      const target = ads.find((a) => a.id === id);
-      if (target) {
-        await updateDoc(doc(db, "ads", id), { vip: !target.vip });
-        toast(target.vip ? "VIP olib tashlandi." : "VIP berildi.");
-      }
-    }
-    if (act === "del") {
-      const ad = ads.find((a) => a.id === id);
-      if (!ad || !(isAdmin || (user && ad.owner === user.email))) return;
-      if (!b.dataset.sure) {
-        b.dataset.sure = "1";
-        b.textContent = "Tasdiqlash: o‘chirilsin";
-        return;
-      }
-      await deleteDoc(doc(db, "ads", id));
-      toast("E’lon o‘chirildi.");
-    }
-  } catch (err) {
-    toast("Amalda xatolik: " + (err.code || err.message));
+  if (act === "theme") { document.body.classList.toggle("dark"); return; }
+  if (act === "viewGrid") { view = "grid"; render(); return; }
+  if (act === "viewList") { view = "list"; render(); return; }
+  if (act === "resetFilters") {
+    cat = "all"; listMode = "all"; $("#q").value = ""; $("#cityFilter").value = "";
+    $("#minPrice").value = ""; $("#maxPrice").value = "";
+    toggles = { free: false, neg: false, vipOnly: false };
+    render(); return;
   }
-  render();
-});
-
-function setPreview(src) {
-  const p = $("#preview");
-  p.classList.toggle("hidden", !src);
-  if (src) p.src = src;
-  else p.removeAttribute("src");
-}
-
-$("#preview").addEventListener("error", () => {
-  if ($("#preview").getAttribute("src")) toast("Rasm ochilmadi. Havolani tekshiring.");
-});
-
-$("#url").addEventListener("input", (e) => {
-  fileData = "";
-  $("#file").value = "";
-  setPreview(e.target.value.trim());
+  if (act === "googleLogin") return signInWithPopup(auth, new GoogleAuthProvider());
+  if (act === "logout") return signOut(auth);
+  if (act === "new") {
+    const target = user ? $("#formBox") : $("#auth");
+    target.classList.remove("hidden"); target.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  if (act === "admin") {
+    $("#adminBox").classList.toggle("hidden"); await loadSettings(); renderAdmin(); return;
+  }
+  if (act === "exit") { isAdmin = false; $("#adminBox").classList.add("hidden"); return; }
+  if (act === "reveal") { revealed.add(id); render(); return; }
+  if (act === "fav") { favs.has(id) ? favs.delete(id) : favs.add(id); render(); return; }
+  if (act === "copy") { navigator.clipboard?.writeText(location.href + "#ad-" + id); toast("Havola nusxalandi."); return; }
+  if (act === "msg") {
+    const ad = ads.find((x) => x.id === id);
+    navigator.clipboard?.writeText(`Assalomu alaykum! "${ad?.title || "E’lon"}" hali sotilmadimi?`);
+    toast("Tayyor xabar nusxalandi!"); return;
+  }
+  if (act === "vip" && isAdmin) {
+    const ad = ads.find((x) => x.id === id);
+    if (ad) { await updateDoc(doc(db, "ads", id), { vip: !ad.vip }); toast(ad.vip ? "VIP olindi." : "★ VIP berildi!"); }
+    return;
+  }
+  if (act === "del") {
+    const ad = ads.find((x) => x.id === id);
+    if (!ad || !(isAdmin || (user && ad.owner === user.email))) return;
+    await deleteDoc(doc(db, "ads", id));
+    toast("O‘chirildi.");
+  }
 });
 
 $("#file").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  fileData = "";
-  setPreview("");
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
     const img = new Image();
     img.onload = () => {
       const k = Math.min(1, 650 / Math.max(img.width, img.height));
       const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       fileData = c.toDataURL("image/jpeg", 0.65);
-      $("#url").value = "";
-      setPreview(fileData);
+      $("#preview").src = fileData; $("#preview").classList.remove("hidden");
     };
-    img.onerror = () => toast("Bu faylni rasm sifatida ochib bo‘lmadi.");
-    img.src = reader.result;
+    img.src = r.result;
   };
-  reader.readAsDataURL(file);
+  r.readAsDataURL(file);
 });
 
-$("#q").addEventListener("input", render);
+["#q", "#cityFilter", "#minPrice", "#maxPrice", "#sortBy"].forEach((s) => $(s).addEventListener("input", render));
 $("#adForm").cat.innerHTML = `<option value="">Bo‘limni tanlang</option>` + Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
 renderAuth();
 render();
