@@ -77,7 +77,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <span class="inline-block text-xs font-semibold bg-white/15 px-3 py-0.5 rounded-full mb-1">
-          A’zo qo‘shish orqali VIP · Pullik VIP · Tez aloqa
+          Pullik VIP · Tez aloqa
         </span>
         <h1 class="text-3xl sm:text-4xl font-extrabold">Umumiy Bozor</h1>
         <p class="text-sm text-teal-100 mt-0.5">
@@ -107,20 +107,15 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
   <section class="box rounded-2xl p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 class="text-base font-extrabold text-amber-600">★ VIP olish: A’zo qo‘shing yoki pullik ulang</h2>
-        <p class="text-xs text-[var(--muted)]">
-          <b>5 ta a’zo</b> qo‘shsangiz — <b>1 oylik VIP</b>, <b>20 ta a’zo</b> qo‘shsangiz — <b>1 yillik VIP</b>! Yoki pullik tarifni tanlang.
-        </p>
+        <h2 class="text-base font-extrabold text-amber-600">★ VIP olish</h2>
+        <p class="text-xs text-[var(--muted)]">Pullik tarifni tanlang va administrator bilan bog‘laning.</p>
       </div>
       <div class="flex items-center gap-2 text-xs">
-        <span class="soft px-3 py-1.5 rounded-xl font-bold">Qo‘shilgan a’zolar: <b id="refCount">0</b> / 20</span>
         <a id="vipCallBtn" class="btn text-xs">Pullik VIP aloqa</a>
       </div>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-      <div class="soft rounded-xl p-2.5"><b>5 a’zo</b><div class="text-teal-600 font-bold mt-0.5">1 oylik VIP (bepul)</div></div>
-      <div class="soft rounded-xl p-2.5"><b>20 a’zo</b><div class="text-teal-600 font-bold mt-0.5">1 yillik VIP (bepul)</div></div>
+    <div class="grid grid-cols-2 gap-2 text-center text-xs">
       <div class="soft rounded-xl p-2.5"><b>7 kunlik pullik</b><div class="text-amber-600 font-bold mt-0.5">25 000 so‘m</div></div>
       <div class="soft rounded-xl p-2.5"><b>30 kunlik pullik</b><div class="text-amber-600 font-bold mt-0.5">70 000 so‘m</div></div>
     </div>
@@ -220,7 +215,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, setDoc, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, updateDoc, writeBatch, onSnapshot, setDoc, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyABxxpLTArBCmTmVz88FaDQ1_O4H09Ix-U",
@@ -249,10 +244,9 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : (Number(a.priceNum || 0).toLocaleString("ru-RU") + " so‘m");
 
-let ads = [], user = null, isAdmin = false, adminPhone = "+998 90 123 45 67", adminPassHash = null;
+let ads = [], user = null, isAdmin = false, adminPhone = "", linked = false;
 let adminVipDays = Number(localStorage.getItem("ub_vip_days") || "30");
-let refCount = Number(localStorage.getItem("ub_refs") || "0");
-let cat = "all", listMode = "all", view = "grid", fileData = "", revealed = new Set(), timer;
+let cat = "all", listMode = "all", view = "grid", fileData = "", phones = new Map(), timer;
 let favs = new Set(JSON.parse(localStorage.getItem("ub_fav") || "[]"));
 let seen = JSON.parse(localStorage.getItem("ub_seen") || "[]");
 let toggles = { free: false, neg: false, vipOnly: false };
@@ -263,28 +257,15 @@ function isVipActive(a) {
   return Number(a.vipUntil) > Date.now();
 }
 
-function getInviteVipDays() {
-  if (refCount >= 20) return 365;
-  if (refCount >= 5) return 30;
-  return 0;
-}
-
 function toast(m) {
   const t = $("#toast"); t.textContent = m; t.classList.remove("hidden");
   clearTimeout(timer); timer = setTimeout(() => t.classList.add("hidden"), 3500);
 }
-async function hash(text) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
-}
 function saveLocal() {
   localStorage.setItem("ub_fav", JSON.stringify([...favs]));
   localStorage.setItem("ub_seen", JSON.stringify(seen.slice(0, 20)));
-  localStorage.setItem("ub_refs", String(refCount));
-  localStorage.setItem("ub_vip_days", String(adminVipDays));
   $("#favCount").textContent = favs.size;
   $("#seenCount").textContent = seen.length;
-  $("#refCount").textContent = refCount;
 }
 
 function render() {
@@ -339,11 +320,11 @@ function render() {
   $("#list").className = view === "grid" ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-4" : "space-y-3";
   $("#list").innerHTML = items.map((a) => {
     const vipNow = isVipActive(a);
-    const showPhone = revealed.has(a.id);
+    const phone = phones.get(a.id);
+    const mine = Boolean(user && a.uid === user.uid);
     const tgClean = String(a.tg || "").replace(/^@/, "");
-    const canInviteVip = Boolean(user && a.owner === user.email && getInviteVipDays() > 0);
     return `
-    <article class="box rounded-2xl overflow-hidden ${vipNow ? "vip-card" : ""} ${view === "list" ? "sm:flex" : ""}" data-open="${esc(a.id)}">
+    <article id="ad-${esc(a.id)}" class="box rounded-2xl overflow-hidden ${vipNow ? "vip-card" : ""} ${view === "list" ? "sm:flex" : ""}" data-open="${esc(a.id)}">
       <img src="${esc(a.img)}" alt="${esc(a.title)}" class="${view === "list" ? "w-full sm:w-52 h-44" : "w-full h-44"} object-cover cursor-pointer" data-zoom="${esc(a.img)}">
       <div class="p-4 flex-1 space-y-1.5">
         <div class="flex flex-wrap gap-1.5 text-xs">
@@ -355,14 +336,12 @@ function render() {
         <p class="text-xs text-[var(--muted)]">📍 ${esc(a.city)}, ${esc(a.place)}</p>
         <p class="text-sm whitespace-pre-line">${esc(a.text)}</p>
         <div class="pt-2 flex flex-wrap gap-1.5">
-          <button class="btn2 text-xs" data-act="reveal" data-id="${esc(a.id)}">${showPhone ? esc(a.phone) : "Raqam"}</button>
+          <button class="btn2 text-xs" data-act="reveal" data-id="${esc(a.id)}">${phone ? esc(phone) : "Raqam"}</button>
           ${tgClean ? `<a class="btn2 text-xs" target="_blank" rel="noopener" href="https://t.me/${esc(tgClean)}">Telegram</a>` : ""}
-          <button class="btn2 text-xs" data-act="invite" data-id="${esc(a.id)}">+1 a’zo</button>
-          ${canInviteVip ? `<button class="btn text-xs" data-act="claimVip" data-id="${esc(a.id)}">VIP olish (${getInviteVipDays() === 365 ? "1 yil" : "1 oy"})</button>` : ""}
           <button class="btn2 text-xs" data-act="fav" data-id="${esc(a.id)}">${favs.has(a.id) ? "♥" : "♡"}</button>
           <button class="btn2 text-xs" data-act="copy" data-id="${esc(a.id)}">Havola</button>
           ${isAdmin ? `<button class="btn2 text-xs border-amber-400" data-act="vip" data-id="${esc(a.id)}">${vipNow ? "VIP olish" : "★ VIP (" + adminVipDays + "k)"}</button>` : ""}
-          ${(isAdmin || (user && a.owner === user.email)) ? `<button class="btn2 text-xs text-red-600" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>` : ""}
+          ${(isAdmin || mine) ? `<button class="btn2 text-xs text-red-600" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>` : ""}
         </div>
       </div>
     </article>`;
@@ -376,53 +355,50 @@ function renderAuth() {
         <button class="btn2" data-act="logout">Chiqish</button>
       </div>`
     : `<div class="flex flex-wrap gap-3 items-center justify-between">
-        <span class="text-sm">E’lon joylash va a’zo VIP olish uchun Google orqali kiring:</span>
+        <span class="text-sm">E’lon joylash va raqamlarni ko‘rish uchun Google orqali kiring:</span>
         <button class="btn" data-act="googleLogin">Google kirish</button>
       </div>`;
 }
 
 function renderAdmin() {
-  const first = !adminPassHash;
-  $("#adminBox").innerHTML = !isAdmin
-    ? `<h2 class="text-lg font-extrabold mb-2">${first ? "Yangi admin parol" : "Admin kirish"}</h2>
-       <form id="loginForm" class="flex flex-col sm:flex-row gap-2">
-         <input class="inp" name="p" type="password" required minlength="6" placeholder="Parol">
-         ${first ? `<input class="inp" name="p2" type="password" required placeholder="Takrorlang">` : ""}
-         <button class="btn">Kirish</button>
+  $("#adminBox").innerHTML = isAdmin
+    ? `<h2 class="text-lg font-extrabold mb-2">Admin panel</h2>
+       <form id="phoneForm" class="flex flex-col sm:flex-row gap-2">
+         <input class="inp" name="phone" required maxlength="20" value="${esc(adminPhone)}" placeholder="VIP aloqa raqami">
+         <input class="inp" name="vipDays" type="number" min="1" max="3650" required value="${esc(adminVipDays)}" placeholder="VIP muddati (kun)">
+         <button class="btn">Saqlash</button>
        </form>`
-    : `<div class="space-y-3">
-         <h2 class="text-lg font-extrabold">Admin panel</h2>
-         <form id="phoneForm" class="flex flex-col sm:flex-row gap-2">
-           <input class="inp" name="phone" required value="${esc(adminPhone)}" placeholder="VIP aloqa raqami">
-           <input class="inp" name="vipDays" type="number" min="1" max="3650" required value="${esc(adminVipDays)}" placeholder="VIP muddati (kun)">
-           <button class="btn">Saqlash</button>
-         </form>
-         <button class="btn2" data-act="exit">Chiqish</button>
-       </div>`;
+    : `<p class="text-sm">${user ? "Siz admin emassiz. Sizning UID: <b class='select-all break-all'>" + esc(user.uid) + "</b>" : "Avval Google orqali kiring."}</p>`;
 }
 
 async function loadSettings() {
   const snap = await getDoc(doc(db, "settings", "main"));
   if (snap.exists()) {
     const d = snap.data();
-    if (d.phone) adminPhone = d.phone;
-    if (d.vipDays) adminVipDays = Number(d.vipDays) || adminVipDays;
-    if (d.passHash) adminPassHash = d.passHash;
+    adminPhone = d.phone || "";
+    adminVipDays = Number(d.vipDays) || 30;
     render();
-    if (!$("#adminBox").classList.contains("hidden")) renderAdmin();
   }
 }
 
-onAuthStateChanged(auth, (u) => {
-  user = u ? { name: u.displayName || u.email, email: (u.email || "").toLowerCase() } : null;
+onAuthStateChanged(auth, async (u) => {
+  user = u ? { uid: u.uid, name: u.displayName || u.email, email: u.email || "" } : null;
+  isAdmin = false; phones.clear();
   if (!user) $("#formBox").classList.add("hidden");
-  renderAuth();
-  render();
+  renderAuth(); render();
+  if (u) {
+    try { isAdmin = (await getDoc(doc(db, "admins", u.uid))).exists(); } catch (e) { isAdmin = false; }
+  }
+  renderAdmin(); render();
 });
 
 onSnapshot(query(collection(db, "ads"), orderBy("createdAt", "desc")), (snap) => {
   ads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   render();
+  if (!linked && location.hash.startsWith("#ad-")) {
+    const el = document.getElementById(location.hash.slice(1));
+    if (el) { linked = true; el.scrollIntoView({ block: "center" }); el.style.outline = "3px solid #0d9488"; }
+  }
 }, (err) => toast("Baza xatosi: " + (err.code || err.message)));
 
 loadSettings();
@@ -432,29 +408,31 @@ document.addEventListener("submit", async (e) => {
   const f = e.target;
   const d = Object.fromEntries(new FormData(f).entries());
   try {
-    if (f.id === "loginForm") {
-      if (!adminPassHash && d.p !== d.p2) return toast("Parollar mos emas.");
-      const h = await hash(d.p);
-      if (adminPassHash && adminPassHash !== h) return toast("Parol noto‘g‘ri.");
-      if (!adminPassHash) { await setDoc(doc(db, "settings", "main"), { passHash: h }, { merge: true }); adminPassHash = h; }
-      isAdmin = true; renderAdmin(); render(); toast("Admin panel ochildi.");
-    } else if (f.id === "phoneForm") {
-      const days = Math.max(1, Number(d.vipDays) || 30);
-      await setDoc(doc(db, "settings", "main"), { phone: d.phone.trim(), vipDays: days }, { merge: true });
+    if (f.id === "phoneForm") {
+      if (!isAdmin) return;
+      const days = Math.min(3650, Math.max(1, Math.floor(Number(d.vipDays)) || 30));
+      await setDoc(doc(db, "settings", "main"), { phone: d.phone.trim(), vipDays: days });
       adminPhone = d.phone.trim(); adminVipDays = days; render(); toast("Sozlamalar saqlandi.");
     } else if (f.id === "adForm") {
       if (!user) return toast("Avval Google bilan kiring.");
       if (!f.agreeRules.checked) return toast("Qoidalarga rozilik bering.");
       const img = fileData || $("#url").value.trim();
-      if (!/^(https?:\/\/|data:image\/)/i.test(img)) return toast("Rasm URL kiriting yoki rasm yuklang.");
+      if (!/^(https:\/\/|data:image\/jpeg;base64,)/.test(img)) return toast("https rasm havolasini kiriting yoki rasm yuklang.");
       const textBlob = [d.title, d.text, d.place].join(" ").toLowerCase();
       if (BLOCKED.some((w) => textBlob.includes(w))) return toast("Taqiqlangan so‘zlar aniqlandi.");
 
-      await addDoc(collection(db, "ads"), {
+      const phone = d.phone.trim(), tg = d.tg.trim().replace(/^@/, "");
+      if (!/^\+?[0-9 ()-]{7,20}$/.test(phone)) return toast("Telefon raqami noto‘g‘ri.");
+      if (tg && !/^[A-Za-z0-9_]{4,32}$/.test(tg)) return toast("Telegram nomi noto‘g‘ri.");
+      const ref = doc(collection(db, "ads"));
+      const batch = writeBatch(db);
+      batch.set(ref, {
         title: d.title.trim(), cat: d.cat, priceNum: Number(d.priceNum || 0), priceType: d.priceType,
-        city: d.city, place: d.place.trim(), phone: d.phone.trim(), tg: d.tg.trim(),
-        text: d.text.trim(), img, vip: false, vipUntil: 0, owner: user.email, createdAt: Date.now()
+        city: d.city, place: d.place.trim(), tg, text: d.text.trim(), img,
+        vip: false, vipUntil: 0, uid: user.uid, createdAt: Date.now()
       });
+      batch.set(doc(db, "ads", ref.id, "private", "contact"), { phone });
+      await batch.commit();
       f.reset(); fileData = ""; $("#preview").classList.add("hidden"); $("#formBox").classList.add("hidden");
       toast("E’lon joylandi!");
     }
@@ -523,27 +501,19 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (act === "admin") {
-    $("#adminBox").classList.toggle("hidden"); await loadSettings(); renderAdmin(); return;
+    $("#adminBox").classList.toggle("hidden"); renderAdmin(); return;
   }
-  if (act === "exit") { isAdmin = false; $("#adminBox").classList.add("hidden"); return; }
-  if (act === "reveal") { revealed.add(id); render(); return; }
-  if (act === "invite") {
-    refCount += 1;
-    saveLocal();
-    render();
-    toast(`A’zo qo‘shildi! Jami: ${refCount} ta.`);
-    return;
-  }
-  if (act === "claimVip") {
-    const days = getInviteVipDays();
-    const ad = ads.find((x) => x.id === id);
-    if (!ad || !user || ad.owner !== user.email || days <= 0) return;
-    await updateDoc(doc(db, "ads", id), { vip: true, vipUntil: Date.now() + days * 24 * 3600 * 1000 });
-    toast(days === 365 ? "20 a’zo uchun 1 yillik VIP berildi!" : "5 a’zo uchun 1 oylik VIP berildi!");
+  if (act === "reveal") {
+    if (!user) return toast("Raqamni ko‘rish uchun Google orqali kiring.");
+    try {
+      const c = await getDoc(doc(db, "ads", id, "private", "contact"));
+      if (!c.exists()) return toast("Raqam topilmadi.");
+      phones.set(id, c.data().phone); render();
+    } catch (err) { toast("Xatolik: " + err.code); }
     return;
   }
   if (act === "fav") { favs.has(id) ? favs.delete(id) : favs.add(id); render(); return; }
-  if (act === "copy") { navigator.clipboard?.writeText(location.href + "#ad-" + id); toast("Havola nusxalandi."); return; }
+  if (act === "copy") { navigator.clipboard?.writeText(location.href.split("#")[0] + "#ad-" + id); toast("Havola nusxalandi."); return; }
   if (act === "vip" && isAdmin) {
     const ad = ads.find((x) => x.id === id);
     if (ad) {
@@ -558,9 +528,14 @@ document.addEventListener("click", async (e) => {
   }
   if (act === "del") {
     const ad = ads.find((x) => x.id === id);
-    if (!ad || !(isAdmin || (user && ad.owner === user.email))) return;
-    await deleteDoc(doc(db, "ads", id));
-    toast("O‘chirildi.");
+    if (!ad || !(isAdmin || (user && ad.uid === user.uid))) return;
+    try {
+      const batch = writeBatch(db);
+      batch.delete(doc(db, "ads", id, "private", "contact"));
+      batch.delete(doc(db, "ads", id));
+      await batch.commit();
+      toast("O‘chirildi.");
+    } catch (err) { toast("Xatolik: " + err.code); }
   }
 });
 
