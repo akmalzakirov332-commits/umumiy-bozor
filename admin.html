@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Umumiy Bozor — Admin</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f7f9;color:#0f2933;max-width:800px;margin:auto;padding:16px}
+.c{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+button,input,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bcccdc;margin:3px}
+button{background:#0e5a66;color:#fff;cursor:pointer}
+.del{opacity:.7;border-left:5px solid #dc2626}
+</style>
+</head>
+<body>
+<h1>Admin panel</h1>
+<div id="auth" class="c"><button id="login">Google kirish</button></div>
+<div id="panel" hidden>
+  <div class="c" id="stats"></div>
+  <form class="c" id="set">VIP raqam <input name="phone" required maxlength="20"> VIP kun <input name="days" type="number" min="1" max="3650" value="30" required> <button>Saqlash</button></form>
+  <input id="q" placeholder="Qidirish: sarlavha, email...">
+  <select id="f"><option value="all">Hammasi</option><option value="on">Faol</option><option value="off">O‘chirilgan</option></select>
+  <div id="list"></div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, writeBatch, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyABxxpLTArBCmTmVz88FaDQ1_O4H09Ix-U",
+  authDomain: "umumiy-bozor-4c4d1.firebaseapp.com",
+  projectId: "umumiy-bozor-4c4d1",
+  storageBucket: "umumiy-bozor-4c4d1.firebasestorage.app",
+  messagingSenderId: "789650803263",
+  appId: "1:789650803263:web:87cf7fc618e31c9090868a",
+  measurementId: "G-S30F2V0JTR"
+};
+
+const app = initializeApp(FIREBASE_CONFIG), auth = getAuth(app), db = getFirestore(app);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const time = (t) => t ? new Date(t.toMillis ? t.toMillis() : t).toLocaleString("ru-RU") : "—";
+let ads = [], gone = [], users = {}, phones = {}, stops = [];
+
+function render() {
+  const today = new Date().setHours(0, 0, 0, 0);
+  $("#stats").textContent = `Faol: ${ads.length} · Bugun: ${ads.filter((a) => a.createdAt >= today).length} · O‘chirilgan: ${gone.length} · Foydalanuvchilar: ${Object.keys(users).length}`;
+  const q = $("#q").value.toLowerCase(), f = $("#f").value;
+  const who = (id) => users[id] ? users[id].name + " (" + users[id].email + ")" : id;
+  $("#list").innerHTML = [...ads, ...gone]
+    .filter((a) => (f === "all" || (f === "off") === Boolean(a.deletedAt)) && [a.title, a.text, who(a.uid)].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .map((a) => `<div class="c ${a.deletedAt ? "del" : ""}">
+      <b>${esc(a.title)}</b> — ${esc(a.city)}, ${esc(a.place)} ${a.vip && a.vipUntil > Date.now() ? "★ VIP" : ""}
+      <div>${esc(a.text)}</div>
+      <small>Qo‘yilgan: ${esc(time(a.createdAt))}<br>Kim: ${esc(who(a.uid))}<br>Tel: ${esc(phones[a.id] || "…")} ${a.tg ? "· @" + esc(a.tg) : ""}
+      ${a.deletedAt ? "<br>O‘chirilgan: " + esc(time(a.deletedAt)) + " · " + esc(who(a.deletedBy)) : ""}</small>
+      ${a.deletedAt ? "" : `<div><button data-act="vip" data-id="${esc(a.id)}">VIP yoqish/o‘chirish</button><button data-act="del" data-id="${esc(a.id)}">O‘chirish</button></div>`}
+    </div>`).join("");
+  [...ads, ...gone].filter((a) => !(a.id in phones)).forEach(async (a) => {
+    phones[a.id] = "…";
+    const c = await getDoc(doc(db, "ads", a.id, "private", "contact"));
+    phones[a.id] = c.exists() ? c.data().phone : "—"; render();
+  });
+}
+const watch = (name, fn) => stops.push(onSnapshot(collection(db, name), (s) => { fn(s.docs.map((d) => ({ id: d.id, ...d.data() }))); render(); }, (e) => alert(e.code)));
+
+$("#login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
+onAuthStateChanged(auth, async (u) => {
+  stops.forEach((x) => x()); stops = []; ads = []; gone = []; users = {}; phones = {};
+  $("#panel").hidden = true; $("#list").innerHTML = "";
+  if (!u) { $("#auth").innerHTML = '<button id="login">Google kirish</button>'; $("#login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()); return; }
+  const ok = (await getDoc(doc(db, "admins", u.uid))).exists();
+  $("#auth").innerHTML = (ok ? esc(u.email) : "Siz admin emassiz. UID: <b>" + esc(u.uid) + "</b>") + ' <button id="out">Chiqish</button>';
+  $("#out").onclick = () => signOut(auth);
+  if (!ok) return;
+  $("#panel").hidden = false;
+  const st = await getDoc(doc(db, "settings", "main"));
+  if (st.exists()) { $("#set").phone.value = st.data().phone || ""; $("#set").days.value = st.data().vipDays || 30; }
+  watch("ads", (x) => ads = x);
+  watch("deleted", (x) => gone = x);
+  watch("users", (x) => users = Object.fromEntries(x.map((d) => [d.id, d])));
+});
+$("#q").oninput = $("#f").onchange = render;
+$("#set").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await setDoc(doc(db, "settings", "main"), { phone: e.target.phone.value.trim(), vipDays: Number(e.target.days.value) });
+    alert("Saqlandi");
+  } catch (err) { alert(err.code); }
+};
+$("#list").onclick = async (e) => {
+  const { act, id } = e.target.dataset;
+  const ad = ads.find((x) => x.id === id);
+  if (!ad) return;
+  try {
+    if (act === "vip") {
+      const on = !(ad.vip && ad.vipUntil > Date.now());
+      await updateDoc(doc(db, "ads", id), { vip: on, vipUntil: on ? Date.now() + Number($("#set").days.value) * 86400000 : 0 });
+    }
+    if (act === "del" && confirm("O‘chirilsinmi?")) {
+      const { id: _, ...data } = ad, b = writeBatch(db);
+      b.set(doc(db, "deleted", id), { ...data, deletedAt: serverTimestamp(), deletedBy: auth.currentUser.uid });
+      b.delete(doc(db, "ads", id));
+      await b.commit();
+    }
+  } catch (err) { alert(err.code); }
+};
+</script>
+</body>
+</html>
