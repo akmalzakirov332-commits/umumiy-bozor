@@ -3,30 +3,159 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Umumiy Bozor — Admin</title>
+<title>Admin Panel — Umumiy Bozor</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:system-ui,sans-serif;background:#f4f7f9;color:#0f2933;max-width:800px;margin:auto;padding:16px}
-.c{background:#fff;border:1px solid #d9e2ec;border-radius:12px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
-button,input,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bcccdc;margin:3px}
-button{background:#0e5a66;color:#fff;cursor:pointer}
-.del{opacity:.7;border-left:5px solid #dc2626}
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --soft: #f8fafc;
+}
+body.dark {
+  --bg: #070d19;
+  --card: #0f172a;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  --soft: #162033;
+}
+body {
+  font-family: Onest, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background 0.2s, color 0.2s;
+}
+h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+.topbar { background: linear-gradient(135deg, #072933 0%, #0d5c68 65%, #0f766e 100%); }
+.box { background: var(--card); border: 1px solid var(--line); }
+.soft { background: var(--soft); border: 1px solid var(--line); }
+.inp {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 13px;
+  background: var(--card);
+  color: var(--text);
+  outline: none;
+}
+.inp:focus { border-color: #0d9488; }
+.btn {
+  border-radius: 12px;
+  padding: 10px 15px;
+  font-weight: 600;
+  background: #0d5c68;
+  color: #fff;
+  cursor: pointer;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn2 {
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--text);
+  cursor: pointer;
+}
+.btn2:hover { border-color: #0d9488; }
+.vip-ring { border: 2px solid #f59e0b; }
 </style>
 </head>
-<body>
-<h1>Admin panel</h1>
-<div id="auth" class="c"><button id="login">Google kirish</button></div>
-<div id="panel" hidden>
-  <div class="c" id="stats"></div>
-  <form class="c" id="set">VIP raqam <input name="phone" required maxlength="20"> VIP kun <input name="days" type="number" min="1" max="3650" value="30" required> <button>Saqlash</button></form>
-  <input id="q" placeholder="Qidirish: sarlavha, email...">
-  <select id="f"><option value="all">Hammasi</option><option value="on">Faol</option><option value="off">O‘chirilgan</option></select>
-  <div id="list"></div>
-</div>
+<body class="flex flex-col">
+
+<header class="topbar text-white">
+  <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <span class="inline-block text-xs font-semibold bg-white/15 px-3 py-0.5 rounded-full mb-1.5">
+        Maxfiy boshqaruv · Umumiy Bozor
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold">Admin Boshqaruv Paneli</h1>
+      <p class="text-xs sm:text-sm text-teal-100 mt-1">
+        Jami e’lon: <b id="admTotal">0</b> · Faol VIP: <b id="admVip">0</b> · VIP muddati: <b id="admDays">30</b> kun
+      </p>
+    </div>
+    <div class="flex items-center gap-2 text-slate-900">
+      <a href="./" class="bg-white text-[#072933] font-bold rounded-xl px-4 py-2 text-sm">Saytni ko‘rish</a>
+      <button class="btn2" id="themeBtn" title="Rejim">🌓</button>
+      <button class="btn2 hidden" id="lockBtn">Chiqish</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+  <!-- KIRISH / KOD BELGILASH -->
+  <section id="gateBox" class="box rounded-2xl p-6 max-w-md mx-auto mt-4">
+    <div id="gateContent">Yuklanmoqda...</div>
+  </section>
+
+  <!-- ASOSIY ADMIN PANEL -->
+  <div id="panel" class="hidden space-y-6">
+    <div class="grid md:grid-cols-2 gap-4">
+      <section class="box rounded-2xl p-5 space-y-3">
+        <h2 class="text-lg font-extrabold">VIP va aloqa sozlamalari</h2>
+        <p class="text-xs text-[var(--muted)]">
+          VIP aloqa raqamini va admin tugmasi bosilganda beriladigan standart VIP muddatini (kun) sozlang.
+        </p>
+        <form id="settingsForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">VIP aloqa raqami</label>
+            <input class="inp" name="phone" required placeholder="+998 90 123 45 67">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Standart VIP muddati (kun)</label>
+            <input class="inp" name="vipDays" type="number" min="1" max="3650" required placeholder="30">
+          </div>
+          <button class="btn w-full">Sozlamalarni saqlash</button>
+        </form>
+      </section>
+
+      <section class="box rounded-2xl p-5 space-y-3">
+        <h2 class="text-lg font-extrabold">Admin kodini almashtirish</h2>
+        <p class="text-xs text-[var(--muted)]">
+          Xavfsizlik uchun istalgan vaqt yangi kirish kodini o‘rnatishingiz mumkin.
+        </p>
+        <form id="passForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Yangi kod (kamida 6 belgi)</label>
+            <input class="inp" name="newPass" type="password" minlength="6" required placeholder="Yangi kod">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Yangi kodni takrorlang</label>
+            <input class="inp" name="newPass2" type="password" minlength="6" required placeholder="Takrorlang">
+          </div>
+          <button class="btn2 w-full">Kodni yangilash</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="box rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold">E’lonlarni boshqarish</h2>
+          <p class="text-xs text-[var(--muted)]">VIP berish/olish yoki keraksiz e’lonlarni o‘chirish.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="searchAd" type="search" class="inp sm:w-64" placeholder="Sarlavha yoki hudud bo‘yicha...">
+          <button class="btn2" id="onlyVipFilter">★ Faqat VIP</button>
+        </div>
+      </div>
+
+      <div id="adminList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </div>
+</main>
+
+<div id="toast" class="fixed bottom-4 left-4 bg-slate-900 text-white rounded-xl px-4 py-2.5 text-sm hidden z-50"></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, writeBatch, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyABxxpLTArBCmTmVz88FaDQ1_O4H09Ix-U",
   authDomain: "umumiy-bozor-4c4d1.firebaseapp.com",
@@ -37,76 +166,210 @@ const FIREBASE_CONFIG = {
   measurementId: "G-S30F2V0JTR"
 };
 
-const app = initializeApp(FIREBASE_CONFIG), auth = getAuth(app), db = getFirestore(app);
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getFirestore(app);
+
+const CATS = { dars: "Dars", ish: "Ish", xizmat: "Xizmat", buyum: "Buyum", avto: "Avto" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-const time = (t) => t ? new Date(t.toMillis ? t.toMillis() : t).toLocaleString("ru-RU") : "—";
-let ads = [], gone = [], users = {}, phones = {}, stops = [];
+const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : (Number(a.priceNum || 0).toLocaleString("ru-RU") + " so‘m");
 
-function render() {
-  const today = new Date().setHours(0, 0, 0, 0);
-  $("#stats").textContent = `Faol: ${ads.length} · Bugun: ${ads.filter((a) => a.createdAt >= today).length} · O‘chirilgan: ${gone.length} · Foydalanuvchilar: ${Object.keys(users).length}`;
-  const q = $("#q").value.toLowerCase(), f = $("#f").value;
-  const who = (id) => users[id] ? users[id].name + " (" + users[id].email + ")" : id;
-  $("#list").innerHTML = [...ads, ...gone]
-    .filter((a) => (f === "all" || (f === "off") === Boolean(a.deletedAt)) && [a.title, a.text, who(a.uid)].join(" ").toLowerCase().includes(q))
-    .sort((a, b) => b.createdAt - a.createdAt)
-    .map((a) => `<div class="c ${a.deletedAt ? "del" : ""}">
-      <b>${esc(a.title)}</b> — ${esc(a.city)}, ${esc(a.place)} ${a.vip && a.vipUntil > Date.now() ? "★ VIP" : ""}
-      <div>${esc(a.text)}</div>
-      <small>Qo‘yilgan: ${esc(time(a.createdAt))}<br>Kim: ${esc(who(a.uid))}<br>Tel: ${esc(phones[a.id] || "…")} ${a.tg ? "· @" + esc(a.tg) : ""}
-      ${a.deletedAt ? "<br>O‘chirilgan: " + esc(time(a.deletedAt)) + " · " + esc(who(a.deletedBy)) : ""}</small>
-      ${a.deletedAt ? "" : `<div><button data-act="vip" data-id="${esc(a.id)}">VIP yoqish/o‘chirish</button><button data-act="del" data-id="${esc(a.id)}">O‘chirish</button></div>`}
-    </div>`).join("");
-  [...ads, ...gone].filter((a) => !(a.id in phones)).forEach(async (a) => {
-    phones[a.id] = "…";
-    const c = await getDoc(doc(db, "ads", a.id, "private", "contact"));
-    phones[a.id] = c.exists() ? c.data().phone : "—"; render();
-  });
+let ads = [], adminPhone = "+998 90 123 45 67", adminVipDays = 30, adminPassHash = null;
+let unlocked = false, onlyVip = false, timer;
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(timer);
+  timer = setTimeout(() => t.classList.add("hidden"), 3200);
 }
-const watch = (name, fn) => stops.push(onSnapshot(collection(db, name), (s) => { fn(s.docs.map((d) => ({ id: d.id, ...d.data() }))); render(); }, (e) => alert(e.code)));
 
-$("#login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
-onAuthStateChanged(auth, async (u) => {
-  stops.forEach((x) => x()); stops = []; ads = []; gone = []; users = {}; phones = {};
-  $("#panel").hidden = true; $("#list").innerHTML = "";
-  if (!u) { $("#auth").innerHTML = '<button id="login">Google kirish</button>'; $("#login").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()); return; }
-  const ok = (await getDoc(doc(db, "admins", u.uid))).exists();
-  $("#auth").innerHTML = (ok ? esc(u.email) : "Siz admin emassiz. UID: <b>" + esc(u.uid) + "</b>") + ' <button id="out">Chiqish</button>';
-  $("#out").onclick = () => signOut(auth);
-  if (!ok) return;
-  $("#panel").hidden = false;
-  const st = await getDoc(doc(db, "settings", "main"));
-  if (st.exists()) { $("#set").phone.value = st.data().phone || ""; $("#set").days.value = st.data().vipDays || 30; }
-  watch("ads", (x) => ads = x);
-  watch("deleted", (x) => gone = x);
-  watch("users", (x) => users = Object.fromEntries(x.map((d) => [d.id, d])));
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function isVipActive(a) {
+  if (!a.vip) return false;
+  if (!a.vipUntil) return true;
+  return Number(a.vipUntil) > Date.now();
+}
+
+function renderGate() {
+  if (unlocked) {
+    $("#gateBox").classList.add("hidden");
+    $("#panel").classList.remove("hidden");
+    $("#lockBtn").classList.remove("hidden");
+    $("#settingsForm").phone.value = adminPhone;
+    $("#settingsForm").vipDays.value = adminVipDays;
+    renderAds();
+    return;
+  }
+
+  $("#gateBox").classList.remove("hidden");
+  $("#panel").classList.add("hidden");
+  $("#lockBtn").classList.add("hidden");
+
+  const firstTime = !adminPassHash;
+  $("#gateContent").innerHTML = `
+    <h2 class="text-xl font-extrabold mb-1">${firstTime ? "Birinchi kirish: Admin kodini yarating" : "Admin kodini kiriting"}</h2>
+    <p class="text-xs text-[var(--muted)] mb-4">
+      ${firstTime
+        ? "Bu sahifa uchun o‘zingizga qulay kod belgilang. Keyingi safar faqat shu kod bilan kirasiz."
+        : "Boshqaruv panelini ochish uchun o‘zingiz belgilagan maxfiy kodni yozing."}
+    </p>
+    <form id="authCodeForm" class="space-y-3">
+      <input class="inp" name="code" type="password" minlength="6" required placeholder="Kod (kamida 6 belgi)">
+      ${firstTime ? `<input class="inp" name="code2" type="password" minlength="6" required placeholder="Kodni takrorlang">` : ""}
+      <button class="btn w-full">${firstTime ? "Kodni saqlash va kirish" : "Kirish"}</button>
+    </form>
+  `;
+}
+
+function renderAds() {
+  const activeVipCount = ads.filter(isVipActive).length;
+  $("#admTotal").textContent = ads.length;
+  $("#admVip").textContent = activeVipCount;
+  $("#admDays").textContent = adminVipDays;
+
+  const q = $("#searchAd").value.trim().toLowerCase();
+  const filtered = ads.filter((a) => {
+    if (onlyVip && !isVipActive(a)) return false;
+    if (q && ![a.title, a.city, a.place, a.owner].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  $("#adminList").innerHTML = filtered.map((a) => {
+    const vipNow = isVipActive(a);
+    const leftDays = a.vipUntil ? Math.max(0, Math.ceil((Number(a.vipUntil) - Date.now()) / (24 * 3600 * 1000))) : null;
+    return `
+      <article class="soft rounded-2xl overflow-hidden ${vipNow ? "vip-ring" : ""}">
+        <img src="${esc(a.img)}" alt="${esc(a.title)}" class="w-full h-36 object-cover">
+        <div class="p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded bg-[var(--card)] font-semibold">${esc(CATS[a.cat] || a.cat)}</span>
+            ${vipNow
+              ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">★ VIP${leftDays !== null ? ` (${leftDays}k)` : ""}</span>`
+              : `<span class="text-[var(--muted)]">Oddiy</span>`}
+          </div>
+          <h3 class="font-extrabold text-base truncate">${esc(a.title)}</h3>
+          <p class="text-sm font-bold text-teal-600">${esc(fmtPrice(a))}</p>
+          <p class="text-xs text-[var(--muted)]">📍 ${esc(a.city)}, ${esc(a.place)} · ${esc(a.phone)}</p>
+          <div class="pt-2 flex gap-2">
+            <button class="btn2 text-xs flex-1 border-amber-400" data-adm="vip" data-id="${esc(a.id)}">
+              ${vipNow ? "VIP olish" : `★ VIP (${adminVipDays}k)`}
+            </button>
+            <button class="btn2 text-xs text-red-600" data-adm="del" data-id="${esc(a.id)}">O‘chirish</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("") || `<p class="text-center text-[var(--muted)] py-8 col-span-full">Mos e’lon topilmadi.</p>`;
+}
+
+async function initSettings() {
+  const snap = await getDoc(doc(db, "settings", "main"));
+  if (snap.exists()) {
+    const d = snap.data();
+    if (d.phone) adminPhone = d.phone;
+    if (d.vipDays) adminVipDays = Number(d.vipDays) || 30;
+    if (d.passHash) adminPassHash = d.passHash;
+  }
+  renderGate();
+}
+
+onSnapshot(query(collection(db, "ads"), orderBy("createdAt", "desc")), (snap) => {
+  ads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  if (unlocked) renderAds();
 });
-$("#q").oninput = $("#f").onchange = render;
-$("#set").onsubmit = async (e) => {
+
+document.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const f = e.target;
+  const d = Object.fromEntries(new FormData(f).entries());
+
   try {
-    await setDoc(doc(db, "settings", "main"), { phone: e.target.phone.value.trim(), vipDays: Number(e.target.days.value) });
-    alert("Saqlandi");
-  } catch (err) { alert(err.code); }
-};
-$("#list").onclick = async (e) => {
-  const { act, id } = e.target.dataset;
+    if (f.id === "authCodeForm") {
+      if (!adminPassHash) {
+        if (d.code !== d.code2) return toast("Kodlar bir xil emas.");
+        const h = await sha256(d.code);
+        await setDoc(doc(db, "settings", "main"), { passHash: h }, { merge: true });
+        adminPassHash = h;
+        unlocked = true;
+        renderGate();
+        toast("Yangi admin kodi saqlandi!");
+      } else {
+        const h = await sha256(d.code);
+        if (h !== adminPassHash) return toast("Kod noto‘g‘ri.");
+        unlocked = true;
+        renderGate();
+        toast("Xush kelibsiz!");
+      }
+    } else if (f.id === "settingsForm") {
+      const days = Math.max(1, Number(d.vipDays) || 30);
+      const phone = d.phone.trim();
+      await setDoc(doc(db, "settings", "main"), { phone, vipDays: days }, { merge: true });
+      adminPhone = phone;
+      adminVipDays = days;
+      renderAds();
+      toast("Sozlamalar saqlandi.");
+    } else if (f.id === "passForm") {
+      if (d.newPass !== d.newPass2) return toast("Yangi kodlar mos emas.");
+      const h = await sha256(d.newPass);
+      await setDoc(doc(db, "settings", "main"), { passHash: h }, { merge: true });
+      adminPassHash = h;
+      f.reset();
+      toast("Admin kodi yangilandi.");
+    }
+  } catch (err) {
+    toast("Xatolik: " + (err.code || err.message));
+  }
+});
+
+document.addEventListener("click", async (e) => {
+  if (e.target.id === "themeBtn") {
+    document.body.classList.toggle("dark");
+    return;
+  }
+  if (e.target.id === "lockBtn") {
+    unlocked = false;
+    renderGate();
+    return;
+  }
+  if (e.target.id === "onlyVipFilter") {
+    onlyVip = !onlyVip;
+    e.target.classList.toggle("bg-[#0d5c68]", onlyVip);
+    e.target.classList.toggle("text-white", onlyVip);
+    renderAds();
+    return;
+  }
+
+  const btn = e.target.closest("[data-adm]");
+  if (!btn || !unlocked) return;
+  const { adm, id } = btn.dataset;
   const ad = ads.find((x) => x.id === id);
   if (!ad) return;
+
   try {
-    if (act === "vip") {
-      const on = !(ad.vip && ad.vipUntil > Date.now());
-      await updateDoc(doc(db, "ads", id), { vip: on, vipUntil: on ? Date.now() + Number($("#set").days.value) * 86400000 : 0 });
+    if (adm === "vip") {
+      const nextVip = !isVipActive(ad);
+      await updateDoc(doc(db, "ads", id), {
+        vip: nextVip,
+        vipUntil: nextVip ? Date.now() + adminVipDays * 24 * 3600 * 1000 : 0
+      });
+      toast(nextVip ? `★ VIP (${adminVipDays} kun) berildi.` : "VIP olib tashlandi.");
+    } else if (adm === "del") {
+      await deleteDoc(doc(db, "ads", id));
+      toast("E’lon o‘chirildi.");
     }
-    if (act === "del" && confirm("O‘chirilsinmi?")) {
-      const { id: _, ...data } = ad, b = writeBatch(db);
-      b.set(doc(db, "deleted", id), { ...data, deletedAt: serverTimestamp(), deletedBy: auth.currentUser.uid });
-      b.delete(doc(db, "ads", id));
-      await b.commit();
-    }
-  } catch (err) { alert(err.code); }
-};
+  } catch (err) {
+    toast("Xatolik: " + (err.code || err.message));
+  }
+});
+
+$("#searchAd").addEventListener("input", renderAds);
+initSettings();
 </script>
 </body>
 </html>
