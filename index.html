@@ -330,6 +330,26 @@ body.season-qish #snowLayer { display: block; }
   </div>
 </div>
 
+<!-- BLOKLANGAN FOYDALANUVCHI OYNASI -->
+<div id="blockedScreen" class="fixed inset-0 bg-slate-950/95 text-white hidden items-center justify-center p-4 z-50">
+  <div class="box bg-slate-900 border-red-500/60 rounded-2xl max-w-md w-full p-6 text-center space-y-4">
+    <div class="w-14 h-14 mx-auto rounded-2xl bg-red-600/20 text-red-400 flex items-center justify-center text-2xl font-extrabold">
+      ⛔
+    </div>
+    <h2 class="text-2xl font-extrabold text-red-400">Akkauntingiz bloklangan</h2>
+    <p class="text-sm text-slate-300">
+      Sizning akkauntingiz (<b id="blockedEmailText">—</b>) administrator tomonidan vaqtincha bloklangan. Blok olinmaguncha saytdan foydalana olmaysiz.
+    </p>
+    <p class="text-xs text-slate-400">
+      Aloqa raqami: <b id="blockedPhoneText" class="text-teal-300"></b>
+    </p>
+    <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
+      <button type="button" class="btn2 bg-slate-800 text-white border-slate-700" id="blockedLogoutBtn">Boshqa akkauntga o‘tish</button>
+      <button type="button" class="btn" id="blockedRecheckBtn">Holatni tekshirish</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="fixed bottom-4 left-4 bg-slate-900 text-white rounded-xl px-4 py-2.5 hidden z-50"></div>
 <div id="lightbox" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50" onclick="this.classList.add('hidden');this.classList.remove('flex')">
   <img id="lightboxImg" alt="Katta rasm" class="max-h-[88vh] max-w-[92vw] rounded-xl">
@@ -339,7 +359,7 @@ body.season-qish #snowLayer { display: block; }
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, setDoc, updateDoc, onSnapshot, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyABxxpLTArBCmTmVz88FaDQ1_O4H09Ix-U",
@@ -364,6 +384,7 @@ const fmtSum = (n) => Number(n || 0).toLocaleString("ru-RU") + " so‘m";
 const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : fmtSum(a.priceNum);
 
 let ads = [], user = null, adminPhone = "+998 90 123 45 67";
+let blockedEmails = new Set();
 let currentSessionId = localStorage.getItem("ub_session_id") || "";
 let refCount = Number(localStorage.getItem("ub_refs") || "0");
 let season = localStorage.getItem("ub_season") || "none";
@@ -383,6 +404,20 @@ async function logActivity(action, details = "") {
       createdAt: Date.now()
     });
   } catch (e) {}
+}
+
+function checkBlockedUser() {
+  const screen = $("#blockedScreen");
+  if (!screen) return;
+  if (user && blockedEmails.has(user.email)) {
+    $("#blockedEmailText").textContent = user.email;
+    $("#blockedPhoneText").textContent = adminPhone;
+    screen.classList.remove("hidden");
+    screen.classList.add("flex");
+  } else {
+    screen.classList.add("hidden");
+    screen.classList.remove("flex");
+  }
 }
 
 function buildSnow() {
@@ -620,25 +655,46 @@ async function loadSettings() {
   if (snap.exists() && snap.data().phone) {
     adminPhone = snap.data().phone;
     render();
+    checkBlockedUser();
   }
 }
 
+onSnapshot(collection(db, "blocked_users"), (snap) => {
+  blockedEmails = new Set(
+    snap.docs.map((d) => String(d.data().email || decodeURIComponent(d.id)).toLowerCase())
+  );
+  checkBlockedUser();
+});
+
 onAuthStateChanged(auth, async (u) => {
   user = u ? { name: u.displayName || u.email, email: (u.email || "").toLowerCase() } : null;
-  if (user && !currentSessionId) {
+  if (user) {
     try {
-      const ref = await addDoc(collection(db, "user_sessions"), {
-        name: user.name,
-        email: user.email,
-        loginAt: Date.now(),
-        logoutAt: 0
-      });
-      currentSessionId = ref.id;
-      localStorage.setItem("ub_session_id", currentSessionId);
-      await logActivity("Akkauntga kirdi", user.name);
+      const uRef = doc(db, "users_registry", encodeURIComponent(user.email));
+      const uSnap = await getDoc(uRef);
+      const now = Date.now();
+      if (!uSnap.exists()) {
+        await setDoc(uRef, { name: user.name, email: user.email, firstLoginAt: now, lastLoginAt: now });
+      } else {
+        await setDoc(uRef, { name: user.name, lastLoginAt: now }, { merge: true });
+      }
+      if (!currentSessionId) {
+        const ref = await addDoc(collection(db, "user_sessions"), {
+          name: user.name,
+          email: user.email,
+          loginAt: now,
+          logoutAt: 0
+        });
+        currentSessionId = ref.id;
+        localStorage.setItem("ub_session_id", currentSessionId);
+        await logActivity("Akkauntga kirdi", user.name);
+      }
     } catch (e) {}
+    checkBlockedUser();
+  } else {
+    $("#formBox").classList.add("hidden");
+    checkBlockedUser();
   }
-  if (!user) $("#formBox").classList.add("hidden");
   renderAuth();
   render();
 });
@@ -649,6 +705,27 @@ onSnapshot(query(collection(db, "ads"), orderBy("createdAt", "desc")), (snap) =>
 }, (err) => toast("Baza xatosi: " + (err.code || err.message)));
 
 loadSettings();
+
+$("#blockedLogoutBtn")?.addEventListener("click", async () => {
+  if (currentSessionId) {
+    try {
+      await updateDoc(doc(db, "user_sessions", currentSessionId), { logoutAt: Date.now() });
+    } catch (e) {}
+    currentSessionId = "";
+    localStorage.removeItem("ub_session_id");
+  }
+  await signOut(auth);
+  checkBlockedUser();
+});
+
+$("#blockedRecheckBtn")?.addEventListener("click", () => {
+  checkBlockedUser();
+  if (user && !blockedEmails.has(user.email)) {
+    toast("Blok olingan! Saytdan foydalanishingiz mumkin.");
+  } else {
+    toast("Akkaunt hali ham bloklangan.");
+  }
+});
 
 $("#offerPrice").addEventListener("input", updateDealOfferCalc);
 
