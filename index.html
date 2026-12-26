@@ -477,9 +477,14 @@ function render() {
     ? `<span class="text-amber-500">★ Akkaunt: VIP faol</span>`
     : `Akkaunt: Oddiy`;
 
+  const visibleAds = ads.filter((a) => {
+    const ownerEmail = normEmail(a.owner);
+    return !(ownerEmail && blockedEmails.has(ownerEmail));
+  });
+
   const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
-  $("#statTotal").textContent = ads.length;
-  $("#statToday").textContent = ads.filter((a) => (a.createdAt || 0) >= startOfDay.getTime()).length;
+  $("#statTotal").textContent = visibleAds.length;
+  $("#statToday").textContent = visibleAds.filter((a) => (a.createdAt || 0) >= startOfDay.getTime()).length;
 
   $("#tabs").innerHTML = Object.entries({ all: "Barchasi", ...CATS }).map(([k, v]) =>
     `<button class="btn2 ${k === cat ? "active" : ""}" data-cat="${k}">${v}</button>`
@@ -495,7 +500,7 @@ function render() {
   const maxP = Number($("#maxPrice").value || 0);
   const sort = $("#sortBy").value;
 
-  const items = ads
+  const items = visibleAds
     .filter((a) => {
       const vipNow = isAdVipActive(a);
       if (cat !== "all" && a.cat !== cat) return false;
@@ -668,6 +673,7 @@ onSnapshot(collection(db, "blocked_users"), (snap) => {
     snap.docs.map((d) => normEmail(d.data().email || decodeURIComponent(d.id))).filter(Boolean)
   );
   checkBlockedUser();
+  render();
 });
 
 onAuthStateChanged(auth, async (u) => {
