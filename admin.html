@@ -77,7 +77,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       </span>
       <h1 class="text-2xl sm:text-3xl font-extrabold">Admin Boshqaruv Paneli</h1>
       <p class="text-xs sm:text-sm text-teal-100 mt-1">
-        Faol: <b id="admTotal">0</b> · VIP: <b id="admVip">0</b> · Arxiv: <b id="admDeleted">0</b> · Kirishlar: <b id="admSessions">0</b>
+        Faol e’lon: <b id="admTotal">0</b> · VIP: <b id="admVip">0</b> · Arxiv: <b id="admDeleted">0</b> · Akkauntlar: <b id="admUsersCount">0</b> · Bloklangan: <b id="admBlockedCount">0</b>
       </p>
     </div>
     <div class="flex items-center gap-2 text-slate-900">
@@ -128,16 +128,18 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
 
     <div class="flex flex-wrap gap-2">
       <button class="btn2 active" data-adm-tab="active">Faol e’lonlar (<span id="tabActiveCount">0</span>)</button>
-      <button class="btn2" data-adm-tab="deleted">O‘chirilgan e’lonlar arxivi (<span id="tabDeletedCount">0</span>)</button>
-      <button class="btn2" data-adm-tab="accounts">Kirgan akkauntlar va vaqti (<span id="tabAccCount">0</span>)</button>
+      <button class="btn2" data-adm-tab="users">Akkauntlar va Bloklash (<span id="tabUsersCount">0</span>)</button>
+      <button class="btn2" data-adm-tab="deleted">O‘chirilgan e’lonlar (<span id="tabDeletedCount">0</span>)</button>
+      <button class="btn2" data-adm-tab="sessions">Kirish/Chiqish vaqti (<span id="tabSessionsCount">0</span>)</button>
       <button class="btn2" data-adm-tab="logs">Harakatlar jurnali (<span id="tabLogsCount">0</span>)</button>
     </div>
 
+    <!-- 1. FAOL E'LONLAR -->
     <section id="sec-active" class="box rounded-2xl p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold">Faol e’lonlarni boshqarish</h2>
-          <p class="text-xs text-[var(--muted)]">Bu yerdan o‘chirilgan e’lonlar ham «O‘chirilgan e’lonlar arxivi»da saqlanib qoladi.</p>
+          <p class="text-xs text-[var(--muted)]">O‘chirilgan e’lonlar arxivga saqlanib qoladi.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <input id="searchAd" type="search" class="inp sm:w-64" placeholder="Sarlavha, hudud yoki email...">
@@ -147,18 +149,47 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       <div id="adminList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
+    <!-- 2. AKKAUNTLAR RO'YXATI VA BLOKLASH -->
+    <section id="sec-users" class="box rounded-2xl p-5 space-y-4 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold">Barcha akkauntlar (Bloklash / Blokdan ochish)</h2>
+          <p class="text-xs text-[var(--muted)]">Bloklangan akkaunt saytga kirsa, blok oynasiga tushadi va siz ochmaguningizcha kira olmaydi.</p>
+        </div>
+        <input id="searchUser" type="search" class="inp sm:w-64" placeholder="Ism yoki email bo‘yicha qidirish...">
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--line)] text-[var(--muted)]">
+              <th class="p-2.5">Ism</th>
+              <th class="p-2.5">Email</th>
+              <th class="p-2.5">Birinchi kirish</th>
+              <th class="p-2.5">Oxirgi kirish</th>
+              <th class="p-2.5">Holat</th>
+              <th class="p-2.5">Amal</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. O'CHIRILGAN E'LONLAR -->
     <section id="sec-deleted" class="box rounded-2xl p-5 space-y-4 hidden">
       <div>
-        <h2 class="text-lg font-extrabold text-red-600">O‘chirilgan e’lonlar arxivi (faqat siz ko‘rasiz)</h2>
-        <p class="text-xs text-[var(--muted)]">Saytdan kimdir e’lon o‘chirsa ham, ma’lumot bu yerda saqlanib qoladi.</p>
+        <h2 class="text-lg font-extrabold text-red-600">O‘chirilgan e’lonlar arxivi</h2>
+        <p class="text-xs text-[var(--muted)]">Saytdan o‘chirilgan barcha e’lonlar shu yerda saqlanadi.</p>
       </div>
       <div id="deletedList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <section id="sec-accounts" class="box rounded-2xl p-5 space-y-4 hidden">
+    <!-- 4. KIRISH / CHIQISH VAQTI -->
+    <section id="sec-sessions" class="box rounded-2xl p-5 space-y-4 hidden">
       <div>
-        <h2 class="text-lg font-extrabold">Akkauntlar kirish / chiqish tarixi</h2>
-        <p class="text-xs text-[var(--muted)]">Qaysi akkaunt qachon kirgani va qachon chiqqani vaqti bilan yoziladi.</p>
+        <h2 class="text-lg font-extrabold">Kirish va chiqish tarixi</h2>
+        <p class="text-xs text-[var(--muted)]">Qaysi akkaunt qachon kirgani va qachon chiqqani qayd etiladi.</p>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs sm:text-sm border-collapse">
@@ -176,10 +207,11 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       </div>
     </section>
 
+    <!-- 5. HARAKATLAR JURNALI -->
     <section id="sec-logs" class="box rounded-2xl p-5 space-y-4 hidden">
       <div>
-        <h2 class="text-lg font-extrabold">Barcha harakatlar jurnali (Loglar)</h2>
-        <p class="text-xs text-[var(--muted)]">Kim nima qilgani ketma-ket yoziladi.</p>
+        <h2 class="text-lg font-extrabold">Harakatlar jurnali (Loglar)</h2>
+        <p class="text-xs text-[var(--muted)]">Foydalanuvchilar nima qilgani va bloklash harakatlari yoziladi.</p>
       </div>
       <div id="logsList" class="space-y-2 max-h-[520px] overflow-y-auto"></div>
     </section>
@@ -210,8 +242,9 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : (Number(a.priceNum || 0).toLocaleString("ru-RU") + " so‘m");
 const fmtDate = (ts) => ts ? new Date(Number(ts)).toLocaleString("uz-UZ") : "—";
+const emailKey = (em) => encodeURIComponent(String(em || "").trim().toLowerCase());
 
-let ads = [], deletedAds = [], sessions = [], logs = [];
+let ads = [], deletedAds = [], sessions = [], logs = [], registeredUsers = [], blockedMap = new Map();
 let adminPhone = "+998 90 123 45 67", adminVipDays = 30, adminPassHash = null;
 let unlocked = false, onlyVip = false, activeTab = "active", timer;
 
@@ -234,15 +267,22 @@ function isVipActive(a) {
   return Number(a.vipUntil) > Date.now();
 }
 
+function isBlocked(em) {
+  if (!em) return false;
+  return blockedMap.has(String(em).trim().toLowerCase());
+}
+
 function updateCounters() {
   $("#admTotal").textContent = ads.length;
   $("#admVip").textContent = ads.filter(isVipActive).length;
   $("#admDeleted").textContent = deletedAds.length;
-  $("#admSessions").textContent = sessions.length;
+  $("#admUsersCount").textContent = registeredUsers.length;
+  $("#admBlockedCount").textContent = blockedMap.size;
 
   $("#tabActiveCount").textContent = ads.length;
+  $("#tabUsersCount").textContent = registeredUsers.length;
   $("#tabDeletedCount").textContent = deletedAds.length;
-  $("#tabAccCount").textContent = sessions.length;
+  $("#tabSessionsCount").textContent = sessions.length;
   $("#tabLogsCount").textContent = logs.length;
 }
 
@@ -278,6 +318,7 @@ function renderGate() {
 function renderAll() {
   updateCounters();
   renderAds();
+  renderUsers();
   renderDeleted();
   renderSessions();
   renderLogs();
@@ -314,6 +355,36 @@ function renderAds() {
       </article>
     `;
   }).join("") || `<p class="text-center text-[var(--muted)] py-8 col-span-full">Mos e’lon topilmadi.</p>`;
+}
+
+function renderUsers() {
+  const q = $("#searchUser").value.trim().toLowerCase();
+  const list = registeredUsers.filter((u) => {
+    if (!q) return true;
+    return [u.name, u.email].join(" ").toLowerCase().includes(q);
+  });
+
+  $("#usersTableBody").innerHTML = list.map((u) => {
+    const blk = isBlocked(u.email);
+    return `
+      <tr class="border-b border-[var(--line)]">
+        <td class="p-2.5 font-semibold">${esc(u.name || "—")}</td>
+        <td class="p-2.5">${esc(u.email || "—")}</td>
+        <td class="p-2.5">${fmtDate(u.firstLoginAt)}</td>
+        <td class="p-2.5">${fmtDate(u.lastLoginAt)}</td>
+        <td class="p-2.5">
+          ${blk
+            ? `<span class="px-2 py-0.5 rounded bg-red-600 text-white text-xs font-bold">BLOKLANGAN</span>`
+            : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Faol</span>`}
+        </td>
+        <td class="p-2.5">
+          ${blk
+            ? `<button class="btn text-xs" data-user-act="unblock" data-email="${esc(u.email)}">Blokdan ochish</button>`
+            : `<button class="btn2 text-xs text-red-600 border-red-400" data-user-act="block" data-email="${esc(u.email)}" data-name="${esc(u.name || "")}">Bloklash</button>`}
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="6" class="p-6 text-center text-[var(--muted)]">Hali akkauntlar ro‘yxati bo‘sh.</td></tr>`;
 }
 
 function renderDeleted() {
@@ -380,22 +451,32 @@ async function initSettings() {
 onSnapshot(collection(db, "ads"), (snap) => {
   ads = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
   if (unlocked) renderAll();
-}, (err) => toast("E’lonlar xatosi: " + (err.code || err.message)));
-
+});
+onSnapshot(collection(db, "users_registry"), (snap) => {
+  registeredUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.lastLoginAt || 0) - Number(a.lastLoginAt || 0));
+  if (unlocked) renderAll();
+});
+onSnapshot(collection(db, "blocked_users"), (snap) => {
+  blockedMap = new Map();
+  snap.docs.forEach((d) => {
+    const data = d.data();
+    const em = String(data.email || decodeURIComponent(d.id)).toLowerCase();
+    blockedMap.set(em, data);
+  });
+  if (unlocked) renderAll();
+});
 onSnapshot(collection(db, "deleted_ads"), (snap) => {
   deletedAds = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.deletedAt || 0) - Number(a.deletedAt || 0));
   if (unlocked) renderAll();
-}, (err) => toast("Arxiv xatosi: " + (err.code || err.message)));
-
+});
 onSnapshot(collection(db, "user_sessions"), (snap) => {
   sessions = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.loginAt || 0) - Number(a.loginAt || 0));
   if (unlocked) renderAll();
-}, (err) => toast("Sessiya xatosi: " + (err.code || err.message)));
-
+});
 onSnapshot(collection(db, "activity_logs"), (snap) => {
   logs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
   if (unlocked) renderAll();
-}, (err) => toast("Log xatosi: " + (err.code || err.message)));
+});
 
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -445,7 +526,7 @@ document.addEventListener("click", async (e) => {
   if (tabBtn) {
     activeTab = tabBtn.dataset.admTab;
     document.querySelectorAll("[data-adm-tab]").forEach((el) => el.classList.toggle("active", el.dataset.admTab === activeTab));
-    ["active", "deleted", "accounts", "logs"].forEach((t) => {
+    ["active", "users", "deleted", "sessions", "logs"].forEach((t) => {
       $("#sec-" + t).classList.toggle("hidden", t !== activeTab);
     });
     return;
@@ -457,6 +538,44 @@ document.addEventListener("click", async (e) => {
     onlyVip = !onlyVip;
     e.target.classList.toggle("active", onlyVip);
     renderAds();
+    return;
+  }
+
+  const uBtn = e.target.closest("[data-user-act]");
+  if (uBtn && unlocked) {
+    const action = uBtn.dataset.userAct;
+    const em = String(uBtn.dataset.email || "").trim().toLowerCase();
+    const nm = uBtn.dataset.name || "";
+    if (!em) return;
+    try {
+      const key = emailKey(em);
+      if (action === "block") {
+        await setDoc(doc(db, "blocked_users", key), {
+          email: em,
+          name: nm,
+          blockedAt: Date.now(),
+          blockedBy: "ADMIN"
+        });
+        await addDoc(collection(db, "activity_logs"), {
+          action: "Akkaunt bloklandi",
+          userEmail: "ADMIN",
+          details: `${em} blok oynasiga o‘tkazildi`,
+          createdAt: Date.now()
+        });
+        toast(`${em} bloklandi!`);
+      } else if (action === "unblock") {
+        await deleteDoc(doc(db, "blocked_users", key));
+        await addDoc(collection(db, "activity_logs"), {
+          action: "Akkaunt blokdan ochildi",
+          userEmail: "ADMIN",
+          details: `${em} ga kirish qayta tiklandi`,
+          createdAt: Date.now()
+        });
+        toast(`${em} blokdan ochildi.`);
+      }
+    } catch (err) {
+      toast("Xatolik: " + (err.code || err.message));
+    }
     return;
   }
 
@@ -502,6 +621,7 @@ document.addEventListener("click", async (e) => {
 });
 
 $("#searchAd").addEventListener("input", renderAds);
+$("#searchUser").addEventListener("input", renderUsers);
 initSettings();
 </script>
 </body>
