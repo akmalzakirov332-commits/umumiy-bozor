@@ -130,7 +130,7 @@ body.season-qish #snowLayer { display: block; }
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <span class="inline-block text-xs font-semibold bg-white/15 px-3 py-0.5 rounded-full mb-1">
-          A’zo qo‘shish orqali VIP · Pullik VIP · Tez aloqa
+          Solishtirish kalkulyatori · Savdolashish chat · VIP
         </span>
         <h1 class="text-3xl sm:text-4xl font-extrabold">Umumiy Bozor</h1>
         <p class="text-sm text-teal-100 mt-0.5">
@@ -139,12 +139,10 @@ body.season-qish #snowLayer { display: block; }
       </div>
       <div class="flex flex-wrap gap-2 text-slate-900">
         <button class="bg-white text-[#093c46] font-bold rounded-xl px-4 py-2 cursor-pointer" data-act="new">+ E’lon berish</button>
-        <button class="btn2" data-act="admin">Admin</button>
         <button class="btn2" data-act="theme" title="Rejim">🌓</button>
       </div>
     </div>
 
-    <!-- FASLNI ODAMNING O'ZI YOQISH / O'CHIRISH -->
     <div class="flex flex-wrap items-center gap-1.5 text-xs pt-1">
       <span class="text-white/85 font-semibold mr-1">Fasl ko‘rinishi:</span>
       <button type="button" class="btn2 text-xs active" data-season="none">O‘chiq</button>
@@ -165,8 +163,8 @@ body.season-qish #snowLayer { display: block; }
   </div>
 </header>
 
-<main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-5 flex-1">
-  <!-- VIP QOIDASI VA TARIFLAR (A'ZO QO'SHISH + PULLIK) -->
+<main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-5 flex-1 pb-24">
+  <!-- VIP QOIDASI VA TARIFLAR -->
   <section class="box rounded-2xl p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
@@ -217,7 +215,6 @@ body.season-qish #snowLayer { display: block; }
   </section>
 
   <section id="auth" class="box rounded-2xl p-4"></section>
-  <section id="adminBox" class="box rounded-2xl p-4 hidden"></section>
 
   <section id="formBox" class="box rounded-2xl p-5 hidden">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -274,6 +271,67 @@ body.season-qish #snowLayer { display: block; }
   </footer>
 </main>
 
+<!-- SOLISHTIRISH PASTKI PANELI -->
+<div id="compareBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[94%] max-w-3xl box rounded-2xl p-3 shadow-xl hidden z-40">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="text-xs sm:text-sm font-bold">
+      Solishtirish uchun tanlandi: <span id="cmpCount">0</span> / 3
+    </div>
+    <div class="flex gap-2">
+      <button class="btn text-xs" id="openCompareBtn">Kalkulyator / Solishtirish</button>
+      <button class="btn2 text-xs" id="clearCompareBtn">Tozalash</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOLISHTIRISH VA NARX FARQI KALKULYATORI MODALI -->
+<div id="compareModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+  <div class="box rounded-2xl max-w-4xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-4">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-xl font-extrabold">E’lonlarni solishtirish kalkulyatori</h2>
+      <button class="btn2 text-xs" id="closeCompareBtn">Yopish ✕</button>
+    </div>
+    <div id="compareCalcSummary" class="soft rounded-xl p-3 text-xs sm:text-sm space-y-1"></div>
+    <div id="compareGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </div>
+</div>
+
+<!-- TEZKOR CHAT / SAVDOLASHISH MODALI -->
+<div id="dealModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+  <div class="box rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col p-5 space-y-3">
+    <div class="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-2.5">
+      <div>
+        <h2 class="text-lg font-extrabold" id="dealTitle">Savdolashish va tezkor chat</h2>
+        <p class="text-xs text-[var(--muted)]" id="dealMeta"></p>
+      </div>
+      <button class="btn2 text-xs" id="closeDealBtn">Yopish ✕</button>
+    </div>
+
+    <div class="soft rounded-xl p-3 space-y-2">
+      <div class="flex items-center justify-between text-xs font-semibold">
+        <span>Tez narx taklifi kalkulyatori:</span>
+        <span id="dealDiffText" class="text-teal-600"></span>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" class="btn2 text-xs" data-disc="5">-5%</button>
+        <button type="button" class="btn2 text-xs" data-disc="10">-10%</button>
+        <button type="button" class="btn2 text-xs" data-disc="15">-15%</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="offerPrice" type="number" min="0" class="inp text-sm" placeholder="Taklif narxi (so‘m)">
+        <button type="button" class="btn text-xs whitespace-nowrap" id="sendOfferBtn">Narx taklif qilish</button>
+      </div>
+    </div>
+
+    <div id="dealMessages" class="soft rounded-xl p-3 flex-1 overflow-y-auto space-y-2 min-h-[160px] max-h-64 text-xs sm:text-sm"></div>
+
+    <form id="chatForm" class="flex gap-2">
+      <input id="chatInput" type="text" required maxlength="300" class="inp text-sm" placeholder="Xabar yozing...">
+      <button class="btn text-xs whitespace-nowrap">Yuborish</button>
+    </form>
+  </div>
+</div>
+
 <div id="toast" class="fixed bottom-4 left-4 bg-slate-900 text-white rounded-xl px-4 py-2.5 hidden z-50"></div>
 <div id="lightbox" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50" onclick="this.classList.add('hidden');this.classList.remove('flex')">
   <img id="lightboxImg" alt="Katta rasm" class="max-h-[88vh] max-w-[92vw] rounded-xl">
@@ -283,7 +341,7 @@ body.season-qish #snowLayer { display: block; }
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, setDoc, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, getDoc, query, orderBy, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyABxxpLTArBCmTmVz88FaDQ1_O4H09Ix-U",
@@ -300,33 +358,26 @@ try { getAnalytics(app); } catch (e) {}
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const CATS = {
-  dars: "Dars",
-  ish: "Ish",
-  xizmat: "Xizmat",
-  buyum: "Buyum",
-  avto: "Avto"
-};
+const CATS = { dars: "Dars", ish: "Ish", xizmat: "Xizmat", buyum: "Buyum", avto: "Avto" };
 const BLOCKED = ["qurol", "o‘qotar", "oqotar", "patron", "narkotik", "giyohvand", "firibgarlik", "karta parol", "cvv"];
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : (Number(a.priceNum || 0).toLocaleString("ru-RU") + " so‘m");
+const fmtSum = (n) => Number(n || 0).toLocaleString("ru-RU") + " so‘m";
+const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : fmtSum(a.priceNum);
 
-let ads = [], user = null, isAdmin = false, adminPhone = "+998 90 123 45 67", adminPassHash = null;
-let adminVipDays = Number(localStorage.getItem("ub_vip_days") || "30");
+let ads = [], user = null, adminPhone = "+998 90 123 45 67";
 let refCount = Number(localStorage.getItem("ub_refs") || "0");
 let season = localStorage.getItem("ub_season") || "none";
 let cat = "all", listMode = "all", view = "grid", fileData = "", revealed = new Set(), timer;
 let favs = new Set(JSON.parse(localStorage.getItem("ub_fav") || "[]"));
 let seen = JSON.parse(localStorage.getItem("ub_seen") || "[]");
+let compareIds = JSON.parse(localStorage.getItem("ub_cmp") || "[]");
 let toggles = { free: false, neg: false, vipOnly: false };
+let activeDealAdId = null, unsubChat = null;
 
 function buildSnow() {
   const layer = $("#snowLayer");
-  if (season !== "qish") {
-    layer.innerHTML = "";
-    return;
-  }
+  if (season !== "qish") { layer.innerHTML = ""; return; }
   if (layer.childElementCount > 0) return;
   const flakes = [];
   for (let i = 0; i < 28; i++) {
@@ -342,9 +393,7 @@ function buildSnow() {
 function applySeason() {
   document.body.classList.remove("season-qish", "season-bahor", "season-yoz", "season-kuz");
   if (season !== "none") document.body.classList.add("season-" + season);
-  document.querySelectorAll("[data-season]").forEach((el) => {
-    el.classList.toggle("active", el.dataset.season === season);
-  });
+  document.querySelectorAll("[data-season]").forEach((el) => el.classList.toggle("active", el.dataset.season === season));
   localStorage.setItem("ub_season", season);
   buildSnow();
 }
@@ -365,18 +414,17 @@ function toast(m) {
   const t = $("#toast"); t.textContent = m; t.classList.remove("hidden");
   clearTimeout(timer); timer = setTimeout(() => t.classList.add("hidden"), 3500);
 }
-async function hash(text) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
-}
+
 function saveLocal() {
   localStorage.setItem("ub_fav", JSON.stringify([...favs]));
   localStorage.setItem("ub_seen", JSON.stringify(seen.slice(0, 20)));
+  localStorage.setItem("ub_cmp", JSON.stringify(compareIds.slice(0, 3)));
   localStorage.setItem("ub_refs", String(refCount));
-  localStorage.setItem("ub_vip_days", String(adminVipDays));
   $("#favCount").textContent = favs.size;
   $("#seenCount").textContent = seen.length;
   $("#refCount").textContent = refCount;
+  $("#cmpCount").textContent = compareIds.length;
+  $("#compareBar").classList.toggle("hidden", compareIds.length === 0);
 }
 
 function render() {
@@ -435,6 +483,7 @@ function render() {
     const showPhone = revealed.has(a.id);
     const tgClean = String(a.tg || "").replace(/^@/, "");
     const canInviteVip = Boolean(user && a.owner === user.email && getInviteVipDays() > 0);
+    const inCompare = compareIds.includes(a.id);
     return `
     <article class="box rounded-2xl overflow-hidden ${vipNow ? "vip-card" : ""} ${view === "list" ? "sm:flex" : ""}" data-open="${esc(a.id)}">
       <img src="${esc(a.img)}" alt="${esc(a.title)}" class="${view === "list" ? "w-full sm:w-52 h-44" : "w-full h-44"} object-cover cursor-pointer" data-zoom="${esc(a.img)}">
@@ -449,17 +498,99 @@ function render() {
         <p class="text-sm whitespace-pre-line">${esc(a.text)}</p>
         <div class="pt-2 flex flex-wrap gap-1.5">
           <button class="btn2 text-xs" data-act="reveal" data-id="${esc(a.id)}">${showPhone ? esc(a.phone) : "Raqam"}</button>
+          <button class="btn text-xs" data-act="deal" data-id="${esc(a.id)}">Savdolashish</button>
+          <button class="btn2 text-xs ${inCompare ? "active" : ""}" data-act="compare" data-id="${esc(a.id)}">${inCompare ? "Solishtiruvda ✓" : "Solishtir"}</button>
           ${tgClean ? `<a class="btn2 text-xs" target="_blank" rel="noopener" href="https://t.me/${esc(tgClean)}">Telegram</a>` : ""}
           <button class="btn2 text-xs" data-act="invite" data-id="${esc(a.id)}">+1 a’zo</button>
           ${canInviteVip ? `<button class="btn text-xs" data-act="claimVip" data-id="${esc(a.id)}">VIP olish (${getInviteVipDays() === 365 ? "1 yil" : "1 oy"})</button>` : ""}
           <button class="btn2 text-xs" data-act="fav" data-id="${esc(a.id)}">${favs.has(a.id) ? "♥" : "♡"}</button>
           <button class="btn2 text-xs" data-act="copy" data-id="${esc(a.id)}">Havola</button>
-          ${isAdmin ? `<button class="btn2 text-xs border-amber-400" data-act="vip" data-id="${esc(a.id)}">${vipNow ? "VIP olish" : "★ VIP (" + adminVipDays + "k)"}</button>` : ""}
-          ${(isAdmin || (user && a.owner === user.email)) ? `<button class="btn2 text-xs text-red-600" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>` : ""}
+          ${(user && a.owner === user.email) ? `<button class="btn2 text-xs text-red-600" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>` : ""}
         </div>
       </div>
     </article>`;
   }).join("") || `<p class="box rounded-2xl p-8 text-center text-[var(--muted)] col-span-full">Mos e’lon topilmadi.</p>`;
+}
+
+function openCompareModal() {
+  const chosen = compareIds.map((id) => ads.find((x) => x.id === id)).filter(Boolean);
+  if (chosen.length < 2) return toast("Solishtirish kalkulyatori uchun kamida 2 ta e’lon tanlang.");
+
+  const priced = chosen.filter((x) => x.priceType === "fixed" && Number(x.priceNum || 0) > 0);
+  let summaryHtml = `<b>Tanlangan e’lonlar soni:</b> ${chosen.length} ta`;
+  if (priced.length >= 2) {
+    const sortedByPrice = [...priced].sort((a, b) => Number(a.priceNum) - Number(b.priceNum));
+    const cheapest = sortedByPrice[0];
+    const priciest = sortedByPrice[sortedByPrice.length - 1];
+    const diff = Number(priciest.priceNum) - Number(cheapest.priceNum);
+    const avg = Math.round(priced.reduce((s, x) => s + Number(x.priceNum), 0) / priced.length);
+    summaryHtml += `<br><b>Eng arzon variant:</b> ${esc(cheapest.title)} (${fmtSum(cheapest.priceNum)}) · <b>O‘rtacha narx:</b> ${fmtSum(avg)} · <b>Narx farqi:</b> ${fmtSum(diff)}`;
+  }
+
+  $("#compareCalcSummary").innerHTML = summaryHtml;
+  $("#compareGrid").innerHTML = chosen.map((a) => `
+    <div class="soft rounded-xl p-3 space-y-2">
+      <img src="${esc(a.img)}" alt="${esc(a.title)}" class="w-full h-32 object-cover rounded-lg">
+      <div class="font-extrabold text-base">${esc(a.title)}</div>
+      <div class="font-bold text-teal-600 text-sm">${esc(fmtPrice(a))}</div>
+      <div class="text-xs text-[var(--muted)]">Bo‘lim: ${esc(CATS[a.cat] || a.cat)}</div>
+      <div class="text-xs text-[var(--muted)]">Hudud: ${esc(a.city)}, ${esc(a.place)}</div>
+      <p class="text-xs line-clamp-3">${esc(a.text)}</p>
+      <button type="button" class="btn text-xs w-full" data-act="deal" data-id="${esc(a.id)}">Shu e’lon bo‘yicha savdolashish</button>
+    </div>
+  `).join("");
+
+  $("#compareModal").classList.remove("hidden");
+  $("#compareModal").classList.add("flex");
+}
+
+function updateDealOfferCalc() {
+  const ad = ads.find((x) => x.id === activeDealAdId);
+  const offer = Number($("#offerPrice").value || 0);
+  if (!ad || ad.priceType !== "fixed" || !Number(ad.priceNum)) {
+    $("#dealDiffText").textContent = "Kelishuv asosida";
+    return;
+  }
+  const base = Number(ad.priceNum);
+  const diff = base - offer;
+  if (!offer) {
+    $("#dealDiffText").textContent = `Boshlang‘ich: ${fmtSum(base)}`;
+  } else if (diff > 0) {
+    const pct = Math.round((diff / base) * 100);
+    $("#dealDiffText").textContent = `${fmtSum(diff)} (-${pct}%) farq`;
+  } else {
+    $("#dealDiffText").textContent = `Boshlang‘ich: ${fmtSum(base)}`;
+  }
+}
+
+function openDealModal(adId) {
+  const ad = ads.find((x) => x.id === adId);
+  if (!ad) return;
+  activeDealAdId = adId;
+  $("#dealTitle").textContent = `Savdolashish: ${ad.title}`;
+  $("#dealMeta").textContent = `Narx: ${fmtPrice(ad)} · ${ad.city}, ${ad.place}`;
+  $("#offerPrice").value = ad.priceType === "fixed" ? String(Number(ad.priceNum || 0)) : "";
+  updateDealOfferCalc();
+
+  $("#dealModal").classList.remove("hidden");
+  $("#dealModal").classList.add("flex");
+
+  if (unsubChat) unsubChat();
+  const qChat = query(collection(db, "chats"), where("adId", "==", adId), orderBy("createdAt", "asc"));
+  unsubChat = onSnapshot(qChat, (snap) => {
+    const msgs = snap.docs.map((d) => d.data());
+    $("#dealMessages").innerHTML = msgs.length
+      ? msgs.map((m) => `
+          <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--line)]">
+            <div class="font-bold text-xs">${esc(m.sender || "Mehmon")} ${m.offer ? `<span class="text-teal-600">· Taklif: ${fmtSum(m.offer)}</span>` : ""}</div>
+            <div class="mt-0.5">${esc(m.text)}</div>
+          </div>
+        `).join("")
+      : `<p class="text-[var(--muted)] text-center py-6">Hali xabar yo‘q. Narx taklif qiling yoki savol yozing.</p>`;
+    $("#dealMessages").scrollTop = $("#dealMessages").scrollHeight;
+  }, () => {
+    $("#dealMessages").innerHTML = `<p class="text-[var(--muted)] text-center py-6">Xabarlarni yuklab bo‘lmadi.</p>`;
+  });
 }
 
 function renderAuth() {
@@ -474,35 +605,11 @@ function renderAuth() {
       </div>`;
 }
 
-function renderAdmin() {
-  const first = !adminPassHash;
-  $("#adminBox").innerHTML = !isAdmin
-    ? `<h2 class="text-lg font-extrabold mb-2">${first ? "Yangi admin parol" : "Admin kirish"}</h2>
-       <form id="loginForm" class="flex flex-col sm:flex-row gap-2">
-         <input class="inp" name="p" type="password" required minlength="6" placeholder="Parol">
-         ${first ? `<input class="inp" name="p2" type="password" required placeholder="Takrorlang">` : ""}
-         <button class="btn">Kirish</button>
-       </form>`
-    : `<div class="space-y-3">
-         <h2 class="text-lg font-extrabold">Admin panel</h2>
-         <form id="phoneForm" class="flex flex-col sm:flex-row gap-2">
-           <input class="inp" name="phone" required value="${esc(adminPhone)}" placeholder="VIP aloqa raqami">
-           <input class="inp" name="vipDays" type="number" min="1" max="3650" required value="${esc(adminVipDays)}" placeholder="VIP muddati (kun)">
-           <button class="btn">Saqlash</button>
-         </form>
-         <button class="btn2" data-act="exit">Chiqish</button>
-       </div>`;
-}
-
 async function loadSettings() {
   const snap = await getDoc(doc(db, "settings", "main"));
-  if (snap.exists()) {
-    const d = snap.data();
-    if (d.phone) adminPhone = d.phone;
-    if (d.vipDays) adminVipDays = Number(d.vipDays) || adminVipDays;
-    if (d.passHash) adminPassHash = d.passHash;
+  if (snap.exists() && snap.data().phone) {
+    adminPhone = snap.data().phone;
     render();
-    if (!$("#adminBox").classList.contains("hidden")) renderAdmin();
   }
 }
 
@@ -520,47 +627,91 @@ onSnapshot(query(collection(db, "ads"), orderBy("createdAt", "desc")), (snap) =>
 
 loadSettings();
 
+$("#offerPrice").addEventListener("input", updateDealOfferCalc);
+
+document.querySelectorAll("[data-disc]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const ad = ads.find((x) => x.id === activeDealAdId);
+    if (!ad || ad.priceType !== "fixed" || !Number(ad.priceNum)) return toast("Bu e’londa aniq narx ko‘rsatilmagan.");
+    const pct = Number(btn.dataset.disc);
+    const calc = Math.max(0, Math.round(Number(ad.priceNum) * (1 - pct / 100)));
+    $("#offerPrice").value = String(calc);
+    updateDealOfferCalc();
+  });
+});
+
+$("#sendOfferBtn").addEventListener("click", async () => {
+  if (!activeDealAdId) return;
+  const offer = Number($("#offerPrice").value || 0);
+  if (offer <= 0) return toast("Taklif narxini kiriting.");
+  try {
+    await addDoc(collection(db, "chats"), {
+      adId: activeDealAdId,
+      sender: user ? user.name : "Xaridor",
+      offer,
+      text: `Narx taklifi: ${fmtSum(offer)}`,
+      createdAt: Date.now()
+    });
+    toast("Narx taklifi yuborildi!");
+  } catch (err) {
+    toast("Xatolik: " + (err.code || err.message));
+  }
+});
+
+$("#chatForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!activeDealAdId) return;
+  const txt = $("#chatInput").value.trim();
+  if (!txt) return;
+  try {
+    await addDoc(collection(db, "chats"), {
+      adId: activeDealAdId,
+      sender: user ? user.name : "Mehmon",
+      offer: 0,
+      text: txt,
+      createdAt: Date.now()
+    });
+    $("#chatInput").value = "";
+  } catch (err) {
+    toast("Xatolik: " + (err.code || err.message));
+  }
+});
+
+$("#openCompareBtn").addEventListener("click", openCompareModal);
+$("#clearCompareBtn").addEventListener("click", () => { compareIds = []; render(); });
+$("#closeCompareBtn").addEventListener("click", () => { $("#compareModal").classList.add("hidden"); $("#compareModal").classList.remove("flex"); });
+$("#closeDealBtn").addEventListener("click", () => {
+  $("#dealModal").classList.add("hidden");
+  $("#dealModal").classList.remove("flex");
+  if (unsubChat) { unsubChat(); unsubChat = null; }
+});
+
 document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "adForm") return;
   e.preventDefault();
   const f = e.target;
   const d = Object.fromEntries(new FormData(f).entries());
   try {
-    if (f.id === "loginForm") {
-      if (!adminPassHash && d.p !== d.p2) return toast("Parollar mos emas.");
-      const h = await hash(d.p);
-      if (adminPassHash && adminPassHash !== h) return toast("Parol noto‘g‘ri.");
-      if (!adminPassHash) { await setDoc(doc(db, "settings", "main"), { passHash: h }, { merge: true }); adminPassHash = h; }
-      isAdmin = true; renderAdmin(); render(); toast("Admin panel ochildi.");
-    } else if (f.id === "phoneForm") {
-      const days = Math.max(1, Number(d.vipDays) || 30);
-      await setDoc(doc(db, "settings", "main"), { phone: d.phone.trim(), vipDays: days }, { merge: true });
-      adminPhone = d.phone.trim(); adminVipDays = days; render(); toast("Sozlamalar saqlandi.");
-    } else if (f.id === "adForm") {
-      if (!user) return toast("Avval Google bilan kiring.");
-      if (!f.agreeRules.checked) return toast("Qoidalarga rozilik bering.");
-      const img = fileData || $("#url").value.trim();
-      if (!/^(https?:\/\/|data:image\/)/i.test(img)) return toast("Rasm URL kiriting yoki rasm yuklang.");
-      const textBlob = [d.title, d.text, d.place].join(" ").toLowerCase();
-      if (BLOCKED.some((w) => textBlob.includes(w))) return toast("Taqiqlangan so‘zlar aniqlandi.");
+    if (!user) return toast("Avval Google bilan kiring.");
+    if (!f.agreeRules.checked) return toast("Qoidalarga rozilik bering.");
+    const img = fileData || $("#url").value.trim();
+    if (!/^(https?:\/\/|data:image\/)/i.test(img)) return toast("Rasm URL kiriting yoki rasm yuklang.");
+    const textBlob = [d.title, d.text, d.place].join(" ").toLowerCase();
+    if (BLOCKED.some((w) => textBlob.includes(w))) return toast("Taqiqlangan so‘zlar aniqlandi.");
 
-      await addDoc(collection(db, "ads"), {
-        title: d.title.trim(), cat: d.cat, priceNum: Number(d.priceNum || 0), priceType: d.priceType,
-        city: d.city, place: d.place.trim(), phone: d.phone.trim(), tg: d.tg.trim(),
-        text: d.text.trim(), img, vip: false, vipUntil: 0, owner: user.email, createdAt: Date.now()
-      });
-      f.reset(); fileData = ""; $("#preview").classList.add("hidden"); $("#formBox").classList.add("hidden");
-      toast("E’lon joylandi!");
-    }
+    await addDoc(collection(db, "ads"), {
+      title: d.title.trim(), cat: d.cat, priceNum: Number(d.priceNum || 0), priceType: d.priceType,
+      city: d.city, place: d.place.trim(), phone: d.phone.trim(), tg: d.tg.trim(),
+      text: d.text.trim(), img, vip: false, vipUntil: 0, owner: user.email, createdAt: Date.now()
+    });
+    f.reset(); fileData = ""; $("#preview").classList.add("hidden"); $("#formBox").classList.add("hidden");
+    toast("E’lon joylandi!");
   } catch (err) { toast("Xatolik: " + (err.code || err.message)); }
 });
 
 document.addEventListener("click", async (e) => {
   const sBtn = e.target.closest("[data-season]");
-  if (sBtn) {
-    season = sBtn.dataset.season;
-    applySeason();
-    return;
-  }
+  if (sBtn) { season = sBtn.dataset.season; applySeason(); return; }
 
   const tpl = e.target.dataset?.tpl;
   if (tpl) {
@@ -622,11 +773,18 @@ document.addEventListener("click", async (e) => {
     target.classList.remove("hidden"); target.scrollIntoView({ behavior: "smooth" });
     return;
   }
-  if (act === "admin") {
-    $("#adminBox").classList.toggle("hidden"); await loadSettings(); renderAdmin(); return;
-  }
-  if (act === "exit") { isAdmin = false; $("#adminBox").classList.add("hidden"); return; }
   if (act === "reveal") { revealed.add(id); render(); return; }
+  if (act === "deal") { openDealModal(id); return; }
+  if (act === "compare") {
+    if (compareIds.includes(id)) {
+      compareIds = compareIds.filter((x) => x !== id);
+    } else {
+      if (compareIds.length >= 3) return toast("Bir vaqtda ko‘pi bilan 3 ta e’lonni solishtirish mumkin.");
+      compareIds.push(id);
+    }
+    render();
+    return;
+  }
   if (act === "invite") {
     refCount += 1;
     saveLocal();
@@ -644,22 +802,11 @@ document.addEventListener("click", async (e) => {
   }
   if (act === "fav") { favs.has(id) ? favs.delete(id) : favs.add(id); render(); return; }
   if (act === "copy") { navigator.clipboard?.writeText(location.href + "#ad-" + id); toast("Havola nusxalandi."); return; }
-  if (act === "vip" && isAdmin) {
-    const ad = ads.find((x) => x.id === id);
-    if (ad) {
-      const nextVip = !isVipActive(ad);
-      await updateDoc(doc(db, "ads", id), {
-        vip: nextVip,
-        vipUntil: nextVip ? Date.now() + adminVipDays * 24 * 3600 * 1000 : 0
-      });
-      toast(nextVip ? `★ VIP (${adminVipDays} kun) berildi!` : "VIP olindi.");
-    }
-    return;
-  }
   if (act === "del") {
     const ad = ads.find((x) => x.id === id);
-    if (!ad || !(isAdmin || (user && ad.owner === user.email))) return;
+    if (!ad || !(user && ad.owner === user.email)) return;
     await deleteDoc(doc(db, "ads", id));
+    compareIds = compareIds.filter((x) => x !== id);
     toast("O‘chirildi.");
   }
 });
