@@ -77,7 +77,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       </span>
       <h1 class="text-2xl sm:text-3xl font-extrabold">Admin Boshqaruv Paneli</h1>
       <p class="text-xs sm:text-sm text-teal-100 mt-1">
-        Faol: <b id="admTotal">0</b> · VIP: <b id="admVip">0</b> · Arxiv (o‘chirilgan): <b id="admDeleted">0</b> · Kirishlar: <b id="admSessions">0</b>
+        Faol: <b id="admTotal">0</b> · VIP: <b id="admVip">0</b> · Arxiv: <b id="admDeleted">0</b> · Kirishlar: <b id="admSessions">0</b>
       </p>
     </div>
     <div class="flex items-center gap-2 text-slate-900">
@@ -89,12 +89,10 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
 </header>
 
 <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
-  <!-- KIRISH / KOD BELGILASH -->
   <section id="gateBox" class="box rounded-2xl p-6 max-w-md mx-auto mt-4">
     <div id="gateContent">Yuklanmoqda...</div>
   </section>
 
-  <!-- ASOSIY ADMIN PANEL -->
   <div id="panel" class="hidden space-y-6">
     <div class="grid md:grid-cols-2 gap-4">
       <section class="box rounded-2xl p-5 space-y-3">
@@ -128,7 +126,6 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       </section>
     </div>
 
-    <!-- BO'LIMLAR (TABLAR) -->
     <div class="flex flex-wrap gap-2">
       <button class="btn2 active" data-adm-tab="active">Faol e’lonlar (<span id="tabActiveCount">0</span>)</button>
       <button class="btn2" data-adm-tab="deleted">O‘chirilgan e’lonlar arxivi (<span id="tabDeletedCount">0</span>)</button>
@@ -136,7 +133,6 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       <button class="btn2" data-adm-tab="logs">Harakatlar jurnali (<span id="tabLogsCount">0</span>)</button>
     </div>
 
-    <!-- 1. FAOL E'LONLAR -->
     <section id="sec-active" class="box rounded-2xl p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -151,20 +147,18 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       <div id="adminList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- 2. O'CHIRILGAN E'LONLAR (ARXIV) -->
     <section id="sec-deleted" class="box rounded-2xl p-5 space-y-4 hidden">
       <div>
         <h2 class="text-lg font-extrabold text-red-600">O‘chirilgan e’lonlar arxivi (faqat siz ko‘rasiz)</h2>
-        <p class="text-xs text-[var(--muted)]">Saytdan kimdir e’lon o‘chirsa ham, ma’lumot bu yerda butunlay saqlanib qoladi.</p>
+        <p class="text-xs text-[var(--muted)]">Saytdan kimdir e’lon o‘chirsa ham, ma’lumot bu yerda saqlanib qoladi.</p>
       </div>
       <div id="deletedList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- 3. KIRGAN AKKAUNTLAR (KIRISH/CHIQISH VAQTI) -->
     <section id="sec-accounts" class="box rounded-2xl p-5 space-y-4 hidden">
       <div>
         <h2 class="text-lg font-extrabold">Akkauntlar kirish / chiqish tarixi</h2>
-        <p class="text-xs text-[var(--muted)]">Qaysi akkaunt qachon kirgani va qachon chiqqani aniq vaqti bilan saqlanadi.</p>
+        <p class="text-xs text-[var(--muted)]">Qaysi akkaunt qachon kirgani va qachon chiqqani vaqti bilan yoziladi.</p>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs sm:text-sm border-collapse">
@@ -182,11 +176,10 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       </div>
     </section>
 
-    <!-- 4. HARAKATLAR JURNALI -->
     <section id="sec-logs" class="box rounded-2xl p-5 space-y-4 hidden">
       <div>
         <h2 class="text-lg font-extrabold">Barcha harakatlar jurnali (Loglar)</h2>
-        <p class="text-xs text-[var(--muted)]">Kim nima qilgani (e’lon joyladi, o‘chirdi, VIP oldi, xabar yozdi) ketma-ket yoziladi.</p>
+        <p class="text-xs text-[var(--muted)]">Kim nima qilgani ketma-ket yoziladi.</p>
       </div>
       <div id="logsList" class="space-y-2 max-h-[520px] overflow-y-auto"></div>
     </section>
@@ -197,7 +190,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyABxxpLTArBCmTmVz88FaDQ1_O4H09Ix-U",
@@ -384,22 +377,25 @@ async function initSettings() {
   renderGate();
 }
 
-onSnapshot(query(collection(db, "ads"), orderBy("createdAt", "desc")), (snap) => {
-  ads = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+onSnapshot(collection(db, "ads"), (snap) => {
+  ads = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
   if (unlocked) renderAll();
-});
-onSnapshot(query(collection(db, "deleted_ads"), orderBy("deletedAt", "desc")), (snap) => {
-  deletedAds = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}, (err) => toast("E’lonlar xatosi: " + (err.code || err.message)));
+
+onSnapshot(collection(db, "deleted_ads"), (snap) => {
+  deletedAds = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.deletedAt || 0) - Number(a.deletedAt || 0));
   if (unlocked) renderAll();
-});
-onSnapshot(query(collection(db, "user_sessions"), orderBy("loginAt", "desc")), (snap) => {
-  sessions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}, (err) => toast("Arxiv xatosi: " + (err.code || err.message)));
+
+onSnapshot(collection(db, "user_sessions"), (snap) => {
+  sessions = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.loginAt || 0) - Number(a.loginAt || 0));
   if (unlocked) renderAll();
-});
-onSnapshot(query(collection(db, "activity_logs"), orderBy("createdAt", "desc")), (snap) => {
-  logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}, (err) => toast("Sessiya xatosi: " + (err.code || err.message)));
+
+onSnapshot(collection(db, "activity_logs"), (snap) => {
+  logs = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
   if (unlocked) renderAll();
-});
+}, (err) => toast("Log xatosi: " + (err.code || err.message)));
 
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
