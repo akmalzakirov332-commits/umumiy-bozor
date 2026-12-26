@@ -130,7 +130,7 @@ body.season-qish #snowLayer { display: block; }
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <span class="inline-block text-xs font-semibold bg-white/15 px-3 py-0.5 rounded-full mb-1">
-          Solishtirish kalkulyatori · Savdolashish chat · VIP
+          Solishtirish kalkulyatori · Savdolashish chat · VIP Akkauntlar
         </span>
         <h1 class="text-3xl sm:text-4xl font-extrabold">Umumiy Bozor</h1>
         <p class="text-sm text-teal-100 mt-0.5">
@@ -167,22 +167,15 @@ body.season-qish #snowLayer { display: block; }
   <section class="box rounded-2xl p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 class="text-base font-extrabold text-amber-600">★ VIP olish: A’zo qo‘shing yoki pullik ulang</h2>
+        <h2 class="text-base font-extrabold text-amber-600">★ VIP Akkaunt: Barcha e’lonlaringiz VIP bo‘ladi</h2>
         <p class="text-xs text-[var(--muted)]">
-          <b>5 ta a’zo</b> qo‘shsangiz — <b>1 oylik VIP</b>, <b>20 ta a’zo</b> qo‘shsangiz — <b>1 yillik VIP</b>! Yoki pullik tarifni tanlang.
+          Akkauntingiz VIP statusga o‘tkazilsa, siz joylagan <b>barcha e’lonlar</b> avtomatik ravishda VIP ko‘rinishda va yuqorida chiqadi.
         </p>
       </div>
       <div class="flex items-center gap-2 text-xs">
-        <span class="soft px-3 py-1.5 rounded-xl font-bold">Qo‘shilgan a’zolar: <b id="refCount">0</b> / 20</span>
-        <a id="vipCallBtn" class="btn text-xs">Pullik VIP aloqa</a>
+        <span class="soft px-3 py-1.5 rounded-xl font-bold" id="myVipBadge">Akkaunt: Oddiy</span>
+        <a id="vipCallBtn" class="btn text-xs">VIP uchun aloqa</a>
       </div>
-    </div>
-
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-      <div class="soft rounded-xl p-2.5"><b>5 a’zo</b><div class="text-teal-600 font-bold mt-0.5">1 oylik VIP (bepul)</div></div>
-      <div class="soft rounded-xl p-2.5"><b>20 a’zo</b><div class="text-teal-600 font-bold mt-0.5">1 yillik VIP (bepul)</div></div>
-      <div class="soft rounded-xl p-2.5"><b>7 kunlik pullik</b><div class="text-amber-600 font-bold mt-0.5">25 000 so‘m</div></div>
-      <div class="soft rounded-xl p-2.5"><b>30 kunlik pullik</b><div class="text-amber-600 font-bold mt-0.5">70 000 so‘m</div></div>
     </div>
   </section>
 
@@ -382,11 +375,11 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const fmtSum = (n) => Number(n || 0).toLocaleString("ru-RU") + " so‘m";
 const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : fmtSum(a.priceNum);
+const normEmail = (em) => String(em || "").trim().toLowerCase();
 
 let ads = [], user = null, adminPhone = "+998 90 123 45 67";
-let blockedEmails = new Set();
+let blockedEmails = new Set(), vipAccountMap = new Map();
 let currentSessionId = localStorage.getItem("ub_session_id") || "";
-let refCount = Number(localStorage.getItem("ub_refs") || "0");
 let season = localStorage.getItem("ub_season") || "none";
 let cat = "all", listMode = "all", view = "grid", fileData = "", revealed = new Set(), timer;
 let favs = new Set(JSON.parse(localStorage.getItem("ub_fav") || "[]"));
@@ -404,6 +397,19 @@ async function logActivity(action, details = "") {
       createdAt: Date.now()
     });
   } catch (e) {}
+}
+
+function isAccountVip(email) {
+  const em = normEmail(email);
+  if (!em || !vipAccountMap.has(em)) return false;
+  const v = vipAccountMap.get(em);
+  if (!v || !v.active) return false;
+  if (!v.vipUntil) return true;
+  return Number(v.vipUntil) > Date.now();
+}
+
+function isAdVipActive(a) {
+  return isAccountVip(a.owner);
 }
 
 function checkBlockedUser() {
@@ -443,18 +449,6 @@ function applySeason() {
   buildSnow();
 }
 
-function isVipActive(a) {
-  if (!a.vip) return false;
-  if (!a.vipUntil) return true;
-  return Number(a.vipUntil) > Date.now();
-}
-
-function getInviteVipDays() {
-  if (refCount >= 20) return 365;
-  if (refCount >= 5) return 30;
-  return 0;
-}
-
 function toast(m) {
   const t = $("#toast"); t.textContent = m; t.classList.remove("hidden");
   clearTimeout(timer); timer = setTimeout(() => t.classList.add("hidden"), 3500);
@@ -464,10 +458,8 @@ function saveLocal() {
   localStorage.setItem("ub_fav", JSON.stringify([...favs]));
   localStorage.setItem("ub_seen", JSON.stringify(seen.slice(0, 20)));
   localStorage.setItem("ub_cmp", JSON.stringify(compareIds.slice(0, 3)));
-  localStorage.setItem("ub_refs", String(refCount));
   $("#favCount").textContent = favs.size;
   $("#seenCount").textContent = seen.length;
-  $("#refCount").textContent = refCount;
   $("#cmpCount").textContent = compareIds.length;
   $("#compareBar").classList.toggle("hidden", compareIds.length === 0);
 }
@@ -479,6 +471,11 @@ function render() {
   $("#vipPhone").textContent = adminPhone;
   $("#vipPhone").href = telHref;
   $("#vipCallBtn").href = telHref;
+
+  const myVip = user ? isAccountVip(user.email) : false;
+  $("#myVipBadge").innerHTML = myVip
+    ? `<span class="text-amber-500">★ Akkaunt: VIP faol</span>`
+    : `Akkaunt: Oddiy`;
 
   const startOfDay = new Date(); startOfDay.setHours(0, 0, 0, 0);
   $("#statTotal").textContent = ads.length;
@@ -500,7 +497,7 @@ function render() {
 
   const items = ads
     .filter((a) => {
-      const vipNow = isVipActive(a);
+      const vipNow = isAdVipActive(a);
       if (cat !== "all" && a.cat !== cat) return false;
       if (listMode === "fav" && !favs.has(a.id)) return false;
       if (listMode === "seen" && !seen.includes(a.id)) return false;
@@ -515,7 +512,7 @@ function render() {
       return true;
     })
     .sort((a, b) => {
-      const vipDiff = Number(isVipActive(b)) - Number(isVipActive(a));
+      const vipDiff = Number(isAdVipActive(b)) - Number(isAdVipActive(a));
       if (vipDiff !== 0) return vipDiff;
       if (sort === "cheap") return Number(a.priceNum || 0) - Number(b.priceNum || 0);
       if (sort === "expensive") return Number(b.priceNum || 0) - Number(a.priceNum || 0);
@@ -524,17 +521,16 @@ function render() {
 
   $("#list").className = view === "grid" ? "grid sm:grid-cols-2 lg:grid-cols-3 gap-4" : "space-y-3";
   $("#list").innerHTML = items.map((a) => {
-    const vipNow = isVipActive(a);
+    const vipNow = isAdVipActive(a);
     const showPhone = revealed.has(a.id);
     const tgClean = String(a.tg || "").replace(/^@/, "");
-    const canInviteVip = Boolean(user && a.owner === user.email && getInviteVipDays() > 0);
     const inCompare = compareIds.includes(a.id);
     return `
     <article class="box rounded-2xl overflow-hidden ${vipNow ? "vip-card" : ""} ${view === "list" ? "sm:flex" : ""}" data-open="${esc(a.id)}">
       <img src="${esc(a.img)}" alt="${esc(a.title)}" class="${view === "list" ? "w-full sm:w-52 h-44" : "w-full h-44"} object-cover cursor-pointer" data-zoom="${esc(a.img)}">
       <div class="p-4 flex-1 space-y-1.5">
         <div class="flex flex-wrap gap-1.5 text-xs">
-          ${vipNow ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">★ VIP</span>` : ""}
+          ${vipNow ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">★ VIP AKKAUNT</span>` : ""}
           <span class="px-2 py-0.5 rounded soft font-semibold">${esc(CATS[a.cat] || a.cat)}</span>
         </div>
         <h3 class="text-lg font-extrabold">${esc(a.title)}</h3>
@@ -546,11 +542,9 @@ function render() {
           <button class="btn text-xs" data-act="deal" data-id="${esc(a.id)}">Savdolashish</button>
           <button class="btn2 text-xs ${inCompare ? "active" : ""}" data-act="compare" data-id="${esc(a.id)}">${inCompare ? "Solishtiruvda ✓" : "Solishtir"}</button>
           ${tgClean ? `<a class="btn2 text-xs" target="_blank" rel="noopener" href="https://t.me/${esc(tgClean)}">Telegram</a>` : ""}
-          <button class="btn2 text-xs" data-act="invite" data-id="${esc(a.id)}">+1 a’zo</button>
-          ${canInviteVip ? `<button class="btn text-xs" data-act="claimVip" data-id="${esc(a.id)}">VIP olish (${getInviteVipDays() === 365 ? "1 yil" : "1 oy"})</button>` : ""}
           <button class="btn2 text-xs" data-act="fav" data-id="${esc(a.id)}">${favs.has(a.id) ? "♥" : "♡"}</button>
           <button class="btn2 text-xs" data-act="copy" data-id="${esc(a.id)}">Havola</button>
-          ${(user && a.owner === user.email) ? `<button class="btn2 text-xs text-red-600" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>` : ""}
+          ${(user && normEmail(a.owner) === user.email) ? `<button class="btn2 text-xs text-red-600" data-act="del" data-id="${esc(a.id)}">O‘chirish</button>` : ""}
         </div>
       </div>
     </article>`;
@@ -645,7 +639,7 @@ function renderAuth() {
         <button class="btn2" data-act="logout">Chiqish</button>
       </div>`
     : `<div class="flex flex-wrap gap-3 items-center justify-between">
-        <span class="text-sm">E’lon joylash va a’zo VIP olish uchun Google orqali kiring:</span>
+        <span class="text-sm">E’lon joylash uchun Google orqali kiring:</span>
         <button class="btn" data-act="googleLogin">Google kirish</button>
       </div>`;
 }
@@ -659,15 +653,25 @@ async function loadSettings() {
   }
 }
 
+onSnapshot(collection(db, "vip_accounts"), (snap) => {
+  vipAccountMap = new Map();
+  snap.docs.forEach((d) => {
+    const data = d.data();
+    const em = normEmail(data.email || decodeURIComponent(d.id));
+    if (em) vipAccountMap.set(em, data);
+  });
+  render();
+});
+
 onSnapshot(collection(db, "blocked_users"), (snap) => {
   blockedEmails = new Set(
-    snap.docs.map((d) => String(d.data().email || decodeURIComponent(d.id)).toLowerCase())
+    snap.docs.map((d) => normEmail(d.data().email || decodeURIComponent(d.id))).filter(Boolean)
   );
   checkBlockedUser();
 });
 
 onAuthStateChanged(auth, async (u) => {
-  user = u ? { name: u.displayName || u.email, email: (u.email || "").toLowerCase() } : null;
+  user = u ? { name: u.displayName || u.email, email: normEmail(u.email) } : null;
   if (user) {
     try {
       const uRef = doc(db, "users_registry", encodeURIComponent(user.email));
@@ -804,7 +808,7 @@ document.addEventListener("submit", async (e) => {
     await addDoc(collection(db, "ads"), {
       title: d.title.trim(), cat: d.cat, priceNum: Number(d.priceNum || 0), priceType: d.priceType,
       city: d.city, place: d.place.trim(), phone: d.phone.trim(), tg: d.tg.trim(),
-      text: d.text.trim(), img, vip: false, vipUntil: 0, owner: user.email, createdAt: Date.now()
+      text: d.text.trim(), img, owner: user.email, createdAt: Date.now()
     });
     await logActivity("Yangi e’lon joyladi", `${d.title.trim()} (${d.city})`);
     f.reset(); fileData = ""; $("#preview").classList.add("hidden"); $("#formBox").classList.add("hidden");
@@ -898,28 +902,11 @@ document.addEventListener("click", async (e) => {
     render();
     return;
   }
-  if (act === "invite") {
-    refCount += 1;
-    saveLocal();
-    render();
-    await logActivity("A’zo qo‘shdi", `Jami: ${refCount}`);
-    toast(`A’zo qo‘shildi! Jami: ${refCount} ta.`);
-    return;
-  }
-  if (act === "claimVip") {
-    const days = getInviteVipDays();
-    const ad = ads.find((x) => x.id === id);
-    if (!ad || !user || ad.owner !== user.email || days <= 0) return;
-    await updateDoc(doc(db, "ads", id), { vip: true, vipUntil: Date.now() + days * 24 * 3600 * 1000 });
-    await logActivity("A’zo evaziga VIP oldi", `${ad.title} (${days} kun)`);
-    toast(days === 365 ? "20 a’zo uchun 1 yillik VIP berildi!" : "5 a’zo uchun 1 oylik VIP berildi!");
-    return;
-  }
   if (act === "fav") { favs.has(id) ? favs.delete(id) : favs.add(id); render(); return; }
   if (act === "copy") { navigator.clipboard?.writeText(location.href + "#ad-" + id); toast("Havola nusxalandi."); return; }
   if (act === "del") {
     const ad = ads.find((x) => x.id === id);
-    if (!ad || !(user && ad.owner === user.email)) return;
+    if (!ad || !(user && normEmail(ad.owner) === user.email)) return;
     await addDoc(collection(db, "deleted_ads"), {
       ...ad,
       originalId: id,
