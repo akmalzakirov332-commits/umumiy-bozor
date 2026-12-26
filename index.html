@@ -164,7 +164,6 @@ body.season-qish #snowLayer { display: block; }
 </header>
 
 <main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-5 flex-1 pb-24">
-  <!-- VIP QOIDASI VA TARIFLAR -->
   <section class="box rounded-2xl p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
@@ -187,7 +186,6 @@ body.season-qish #snowLayer { display: block; }
     </div>
   </section>
 
-  <!-- FILTR PANELI -->
   <section class="box rounded-2xl p-4 space-y-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <nav id="tabs" class="flex flex-wrap gap-1.5"></nav>
@@ -341,7 +339,7 @@ body.season-qish #snowLayer { display: block; }
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, getDoc, query, orderBy, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyABxxpLTArBCmTmVz88FaDQ1_O4H09Ix-U",
@@ -366,6 +364,7 @@ const fmtSum = (n) => Number(n || 0).toLocaleString("ru-RU") + " so‘m";
 const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : fmtSum(a.priceNum);
 
 let ads = [], user = null, adminPhone = "+998 90 123 45 67";
+let currentSessionId = localStorage.getItem("ub_session_id") || "";
 let refCount = Number(localStorage.getItem("ub_refs") || "0");
 let season = localStorage.getItem("ub_season") || "none";
 let cat = "all", listMode = "all", view = "grid", fileData = "", revealed = new Set(), timer;
@@ -374,6 +373,17 @@ let seen = JSON.parse(localStorage.getItem("ub_seen") || "[]");
 let compareIds = JSON.parse(localStorage.getItem("ub_cmp") || "[]");
 let toggles = { free: false, neg: false, vipOnly: false };
 let activeDealAdId = null, unsubChat = null;
+
+async function logActivity(action, details = "") {
+  try {
+    await addDoc(collection(db, "activity_logs"), {
+      action,
+      userEmail: user ? user.email : "Mehmon",
+      details,
+      createdAt: Date.now()
+    });
+  } catch (e) {}
+}
 
 function buildSnow() {
   const layer = $("#snowLayer");
@@ -576,9 +586,11 @@ function openDealModal(adId) {
   $("#dealModal").classList.add("flex");
 
   if (unsubChat) unsubChat();
-  const qChat = query(collection(db, "chats"), where("adId", "==", adId), orderBy("createdAt", "asc"));
-  unsubChat = onSnapshot(qChat, (snap) => {
-    const msgs = snap.docs.map((d) => d.data());
+  unsubChat = onSnapshot(collection(db, "chats"), (snap) => {
+    const msgs = snap.docs
+      .map((d) => d.data())
+      .filter((m) => m.adId === adId)
+      .sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
     $("#dealMessages").innerHTML = msgs.length
       ? msgs.map((m) => `
           <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--line)]">
@@ -588,8 +600,6 @@ function openDealModal(adId) {
         `).join("")
       : `<p class="text-[var(--muted)] text-center py-6">Hali xabar yo‘q. Narx taklif qiling yoki savol yozing.</p>`;
     $("#dealMessages").scrollTop = $("#dealMessages").scrollHeight;
-  }, () => {
-    $("#dealMessages").innerHTML = `<p class="text-[var(--muted)] text-center py-6">Xabarlarni yuklab bo‘lmadi.</p>`;
   });
 }
 
@@ -613,8 +623,21 @@ async function loadSettings() {
   }
 }
 
-onAuthStateChanged(auth, (u) => {
+onAuthStateChanged(auth, async (u) => {
   user = u ? { name: u.displayName || u.email, email: (u.email || "").toLowerCase() } : null;
+  if (user && !currentSessionId) {
+    try {
+      const ref = await addDoc(collection(db, "user_sessions"), {
+        name: user.name,
+        email: user.email,
+        loginAt: Date.now(),
+        logoutAt: 0
+      });
+      currentSessionId = ref.id;
+      localStorage.setItem("ub_session_id", currentSessionId);
+      await logActivity("Akkauntga kirdi", user.name);
+    } catch (e) {}
+  }
   if (!user) $("#formBox").classList.add("hidden");
   renderAuth();
   render();
@@ -652,6 +675,7 @@ $("#sendOfferBtn").addEventListener("click", async () => {
       text: `Narx taklifi: ${fmtSum(offer)}`,
       createdAt: Date.now()
     });
+    await logActivity("Narx taklif qildi", `${fmtSum(offer)} (E’lon ID: ${activeDealAdId})`);
     toast("Narx taklifi yuborildi!");
   } catch (err) {
     toast("Xatolik: " + (err.code || err.message));
@@ -671,6 +695,7 @@ $("#chatForm").addEventListener("submit", async (e) => {
       text: txt,
       createdAt: Date.now()
     });
+    await logActivity("Chatda xabar yozdi", txt);
     $("#chatInput").value = "";
   } catch (err) {
     toast("Xatolik: " + (err.code || err.message));
@@ -704,6 +729,7 @@ document.addEventListener("submit", async (e) => {
       city: d.city, place: d.place.trim(), phone: d.phone.trim(), tg: d.tg.trim(),
       text: d.text.trim(), img, vip: false, vipUntil: 0, owner: user.email, createdAt: Date.now()
     });
+    await logActivity("Yangi e’lon joyladi", `${d.title.trim()} (${d.city})`);
     f.reset(); fileData = ""; $("#preview").classList.add("hidden"); $("#formBox").classList.add("hidden");
     toast("E’lon joylandi!");
   } catch (err) { toast("Xatolik: " + (err.code || err.message)); }
@@ -767,7 +793,17 @@ document.addEventListener("click", async (e) => {
     render(); return;
   }
   if (act === "googleLogin") return signInWithPopup(auth, new GoogleAuthProvider());
-  if (act === "logout") return signOut(auth);
+  if (act === "logout") {
+    if (currentSessionId) {
+      try {
+        await updateDoc(doc(db, "user_sessions", currentSessionId), { logoutAt: Date.now() });
+        await logActivity("Akkauntdan chiqdi", user?.name || "");
+      } catch (e) {}
+      currentSessionId = "";
+      localStorage.removeItem("ub_session_id");
+    }
+    return signOut(auth);
+  }
   if (act === "new") {
     const target = user ? $("#formBox") : $("#auth");
     target.classList.remove("hidden"); target.scrollIntoView({ behavior: "smooth" });
@@ -789,6 +825,7 @@ document.addEventListener("click", async (e) => {
     refCount += 1;
     saveLocal();
     render();
+    await logActivity("A’zo qo‘shdi", `Jami: ${refCount}`);
     toast(`A’zo qo‘shildi! Jami: ${refCount} ta.`);
     return;
   }
@@ -797,6 +834,7 @@ document.addEventListener("click", async (e) => {
     const ad = ads.find((x) => x.id === id);
     if (!ad || !user || ad.owner !== user.email || days <= 0) return;
     await updateDoc(doc(db, "ads", id), { vip: true, vipUntil: Date.now() + days * 24 * 3600 * 1000 });
+    await logActivity("A’zo evaziga VIP oldi", `${ad.title} (${days} kun)`);
     toast(days === 365 ? "20 a’zo uchun 1 yillik VIP berildi!" : "5 a’zo uchun 1 oylik VIP berildi!");
     return;
   }
@@ -805,6 +843,13 @@ document.addEventListener("click", async (e) => {
   if (act === "del") {
     const ad = ads.find((x) => x.id === id);
     if (!ad || !(user && ad.owner === user.email)) return;
+    await addDoc(collection(db, "deleted_ads"), {
+      ...ad,
+      originalId: id,
+      deletedBy: user.email,
+      deletedAt: Date.now()
+    });
+    await logActivity("E’lonni o‘chirdi", ad.title);
     await deleteDoc(doc(db, "ads", id));
     compareIds = compareIds.filter((x) => x !== id);
     toast("O‘chirildi.");
