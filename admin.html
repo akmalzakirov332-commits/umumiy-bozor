@@ -77,7 +77,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
       </span>
       <h1 class="text-2xl sm:text-3xl font-extrabold">Admin Boshqaruv Paneli</h1>
       <p class="text-xs sm:text-sm text-teal-100 mt-1">
-        Faol e’lon: <b id="admTotal">0</b> · VIP: <b id="admVip">0</b> · Arxiv: <b id="admDeleted">0</b> · Akkauntlar: <b id="admUsersCount">0</b> · Bloklangan: <b id="admBlockedCount">0</b>
+        Faol e’lon: <b id="admTotal">0</b> · VIP akkaunt: <b id="admVipUsers">0</b> · Arxiv: <b id="admDeleted">0</b> · Akkauntlar: <b id="admUsersCount">0</b> · Bloklangan: <b id="admBlockedCount">0</b>
       </p>
     </div>
     <div class="flex items-center gap-2 text-slate-900">
@@ -103,7 +103,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
             <input class="inp" name="phone" required placeholder="+998 90 123 45 67">
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1">Standart VIP muddati (kun)</label>
+            <label class="block text-xs font-semibold mb-1">Akkaunt uchun VIP muddati (kun)</label>
             <input class="inp" name="vipDays" type="number" min="1" max="3650" required placeholder="30">
           </div>
           <button class="btn w-full">Sozlamalarni saqlash</button>
@@ -127,36 +127,26 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
     </div>
 
     <div class="flex flex-wrap gap-2">
-      <button class="btn2 active" data-adm-tab="active">Faol e’lonlar (<span id="tabActiveCount">0</span>)</button>
-      <button class="btn2" data-adm-tab="users">Akkauntlar va Bloklash (<span id="tabUsersCount">0</span>)</button>
+      <button class="btn2 active" data-adm-tab="users">Akkauntlar (VIP va Blok) (<span id="tabUsersCount">0</span>)</button>
+      <button class="btn2" data-adm-tab="active">Faol e’lonlar (<span id="tabActiveCount">0</span>)</button>
       <button class="btn2" data-adm-tab="deleted">O‘chirilgan e’lonlar (<span id="tabDeletedCount">0</span>)</button>
       <button class="btn2" data-adm-tab="sessions">Kirish/Chiqish vaqti (<span id="tabSessionsCount">0</span>)</button>
       <button class="btn2" data-adm-tab="logs">Harakatlar jurnali (<span id="tabLogsCount">0</span>)</button>
     </div>
 
-    <!-- 1. FAOL E'LONLAR -->
-    <section id="sec-active" class="box rounded-2xl p-5 space-y-4">
+    <!-- 1. AKKAUNTLAR RO'YXATI: VIP BERISH VA BLOKLASH -->
+    <section id="sec-users" class="box rounded-2xl p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-extrabold">Faol e’lonlarni boshqarish</h2>
-          <p class="text-xs text-[var(--muted)]">O‘chirilgan e’lonlar arxivga saqlanib qoladi.</p>
+          <h2 class="text-lg font-extrabold">Akkauntlar boshqaruvi (VIP akkaunt & Bloklash)</h2>
+          <p class="text-xs text-[var(--muted)]">
+            Akkauntga VIP bersangiz, shu foydalanuvchi qo‘ygan <b>barcha e’lonlar</b> VIP bo‘ladi. Bloklasangiz, blok oynasiga o‘tadi.
+          </p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <input id="searchAd" type="search" class="inp sm:w-64" placeholder="Sarlavha, hudud yoki email...">
-          <button class="btn2" id="onlyVipFilter">★ Faqat VIP</button>
+          <input id="searchUser" type="search" class="inp sm:w-64" placeholder="Ism yoki email bo‘yicha qidirish...">
+          <button class="btn2" id="onlyVipUsersFilter">★ Faqat VIP akkauntlar</button>
         </div>
-      </div>
-      <div id="adminList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- 2. AKKAUNTLAR RO'YXATI VA BLOKLASH -->
-    <section id="sec-users" class="box rounded-2xl p-5 space-y-4 hidden">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-extrabold">Barcha akkauntlar (Bloklash / Blokdan ochish)</h2>
-          <p class="text-xs text-[var(--muted)]">Bloklangan akkaunt saytga kirsa, blok oynasiga tushadi va siz ochmaguningizcha kira olmaydi.</p>
-        </div>
-        <input id="searchUser" type="search" class="inp sm:w-64" placeholder="Ism yoki email bo‘yicha qidirish...">
       </div>
 
       <div class="overflow-x-auto">
@@ -165,15 +155,30 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
             <tr class="border-b border-[var(--line)] text-[var(--muted)]">
               <th class="p-2.5">Ism</th>
               <th class="p-2.5">Email</th>
-              <th class="p-2.5">Birinchi kirish</th>
-              <th class="p-2.5">Oxirgi kirish</th>
-              <th class="p-2.5">Holat</th>
-              <th class="p-2.5">Amal</th>
+              <th class="p-2.5">E’lonlari</th>
+              <th class="p-2.5">VIP holati</th>
+              <th class="p-2.5">Blok holati</th>
+              <th class="p-2.5">Amallar</th>
             </tr>
           </thead>
           <tbody id="usersTableBody"></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- 2. FAOL E'LONLAR -->
+    <section id="sec-active" class="box rounded-2xl p-5 space-y-4 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold">Faol e’lonlar</h2>
+          <p class="text-xs text-[var(--muted)]">E’lonning VIP holati egasining akkaunt VIP statusiga bog‘liq.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="searchAd" type="search" class="inp sm:w-64" placeholder="Sarlavha, hudud yoki email...">
+          <button class="btn2" id="onlyVipFilter">★ Faqat VIP e’lonlar</button>
+        </div>
+      </div>
+      <div id="adminList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- 3. O'CHIRILGAN E'LONLAR -->
@@ -211,7 +216,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
     <section id="sec-logs" class="box rounded-2xl p-5 space-y-4 hidden">
       <div>
         <h2 class="text-lg font-extrabold">Harakatlar jurnali (Loglar)</h2>
-        <p class="text-xs text-[var(--muted)]">Foydalanuvchilar nima qilgani va bloklash harakatlari yoziladi.</p>
+        <p class="text-xs text-[var(--muted)]">Foydalanuvchilar harakatlari, VIP berish va bloklash loglari.</p>
       </div>
       <div id="logsList" class="space-y-2 max-h-[520px] overflow-y-auto"></div>
     </section>
@@ -222,7 +227,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, setDoc, addDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyABxxpLTArBCmTmVz88FaDQ1_O4H09Ix-U",
@@ -242,11 +247,13 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const fmtPrice = (a) => a.priceType === "free" ? "Bepul" : a.priceType === "neg" ? "Kelishiladi" : (Number(a.priceNum || 0).toLocaleString("ru-RU") + " so‘m");
 const fmtDate = (ts) => ts ? new Date(Number(ts)).toLocaleString("uz-UZ") : "—";
-const emailKey = (em) => encodeURIComponent(String(em || "").trim().toLowerCase());
+const normEmail = (em) => String(em || "").trim().toLowerCase();
+const emailKey = (em) => encodeURIComponent(normEmail(em));
 
-let ads = [], deletedAds = [], sessions = [], logs = [], registeredUsers = [], blockedMap = new Map();
+let ads = [], deletedAds = [], sessions = [], logs = [], registeredUsers = [];
+let blockedMap = new Map(), vipAccountMap = new Map();
 let adminPhone = "+998 90 123 45 67", adminVipDays = 30, adminPassHash = null;
-let unlocked = false, onlyVip = false, activeTab = "active", timer;
+let unlocked = false, onlyVipAds = false, onlyVipUsers = false, activeTab = "users", timer;
 
 function toast(msg) {
   const t = $("#toast");
@@ -261,20 +268,35 @@ async function sha256(text) {
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function isVipActive(a) {
-  if (!a.vip) return false;
-  if (!a.vipUntil) return true;
-  return Number(a.vipUntil) > Date.now();
+function isAccountVipActive(email) {
+  const em = normEmail(email);
+  if (!em || !vipAccountMap.has(em)) return false;
+  const v = vipAccountMap.get(em);
+  if (!v || !v.active) return false;
+  if (!v.vipUntil) return true;
+  return Number(v.vipUntil) > Date.now();
+}
+
+function isAdVipActive(a) {
+  return isAccountVipActive(a.owner);
 }
 
 function isBlocked(em) {
-  if (!em) return false;
-  return blockedMap.has(String(em).trim().toLowerCase());
+  const clean = normEmail(em);
+  if (!clean) return false;
+  return blockedMap.has(clean);
+}
+
+function countUserAds(email) {
+  const em = normEmail(email);
+  if (!em) return 0;
+  return ads.filter((a) => normEmail(a.owner) === em).length;
 }
 
 function updateCounters() {
+  const activeVipUsersCount = registeredUsers.filter((u) => isAccountVipActive(u.email)).length;
   $("#admTotal").textContent = ads.length;
-  $("#admVip").textContent = ads.filter(isVipActive).length;
+  $("#admVipUsers").textContent = activeVipUsersCount;
   $("#admDeleted").textContent = deletedAds.length;
   $("#admUsersCount").textContent = registeredUsers.length;
   $("#admBlockedCount").textContent = blockedMap.size;
@@ -317,74 +339,90 @@ function renderGate() {
 
 function renderAll() {
   updateCounters();
-  renderAds();
   renderUsers();
+  renderAds();
   renderDeleted();
   renderSessions();
   renderLogs();
 }
 
-function renderAds() {
-  const q = $("#searchAd").value.trim().toLowerCase();
-  const filtered = ads.filter((a) => {
-    if (onlyVip && !isVipActive(a)) return false;
-    if (q && ![a.title, a.city, a.place, a.owner].join(" ").toLowerCase().includes(q)) return false;
-    return true;
-  });
-
-  $("#adminList").innerHTML = filtered.map((a) => {
-    const vipNow = isVipActive(a);
-    const leftDays = a.vipUntil ? Math.max(0, Math.ceil((Number(a.vipUntil) - Date.now()) / (24 * 3600 * 1000))) : null;
-    return `
-      <article class="soft rounded-2xl overflow-hidden ${vipNow ? "vip-ring" : ""}">
-        <img src="${esc(a.img)}" alt="${esc(a.title)}" class="w-full h-36 object-cover">
-        <div class="p-4 space-y-2">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="px-2 py-0.5 rounded bg-[var(--card)] font-semibold">${esc(CATS[a.cat] || a.cat)}</span>
-            ${vipNow ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">★ VIP${leftDays !== null ? ` (${leftDays}k)` : ""}</span>` : `<span class="text-[var(--muted)]">Oddiy</span>`}
-          </div>
-          <h3 class="font-extrabold text-base truncate">${esc(a.title)}</h3>
-          <p class="text-sm font-bold text-teal-600">${esc(fmtPrice(a))}</p>
-          <p class="text-xs text-[var(--muted)]">📍 ${esc(a.city)}, ${esc(a.place)} · ${esc(a.phone)}</p>
-          <p class="text-xs text-[var(--muted)]">Egasi: ${esc(a.owner || "—")}</p>
-          <div class="pt-2 flex gap-2">
-            <button class="btn2 text-xs flex-1 border-amber-400" data-adm="vip" data-id="${esc(a.id)}">${vipNow ? "VIP olish" : `★ VIP (${adminVipDays}k)`}</button>
-            <button class="btn2 text-xs text-red-600" data-adm="del" data-id="${esc(a.id)}">O‘chirish</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("") || `<p class="text-center text-[var(--muted)] py-8 col-span-full">Mos e’lon topilmadi.</p>`;
-}
-
 function renderUsers() {
   const q = $("#searchUser").value.trim().toLowerCase();
   const list = registeredUsers.filter((u) => {
+    const vipNow = isAccountVipActive(u.email);
+    if (onlyVipUsers && !vipNow) return false;
     if (!q) return true;
     return [u.name, u.email].join(" ").toLowerCase().includes(q);
   });
 
   $("#usersTableBody").innerHTML = list.map((u) => {
-    const blk = isBlocked(u.email);
+    const em = normEmail(u.email);
+    const blk = isBlocked(em);
+    const vipNow = isAccountVipActive(em);
+    const vipData = vipAccountMap.get(em);
+    const leftDays = vipData?.vipUntil ? Math.max(0, Math.ceil((Number(vipData.vipUntil) - Date.now()) / (24 * 3600 * 1000))) : null;
+    const userAdsCount = countUserAds(em);
+
     return `
       <tr class="border-b border-[var(--line)]">
         <td class="p-2.5 font-semibold">${esc(u.name || "—")}</td>
-        <td class="p-2.5">${esc(u.email || "—")}</td>
-        <td class="p-2.5">${fmtDate(u.firstLoginAt)}</td>
-        <td class="p-2.5">${fmtDate(u.lastLoginAt)}</td>
+        <td class="p-2.5">${esc(em || "—")}</td>
+        <td class="p-2.5 font-bold">${userAdsCount} ta</td>
+        <td class="p-2.5">
+          ${vipNow
+            ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-xs font-bold">★ VIP${leftDays !== null ? ` (${leftDays}k)` : ""}</span>`
+            : `<span class="text-xs text-[var(--muted)]">Oddiy</span>`}
+        </td>
         <td class="p-2.5">
           ${blk
             ? `<span class="px-2 py-0.5 rounded bg-red-600 text-white text-xs font-bold">BLOKLANGAN</span>`
             : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-bold">Faol</span>`}
         </td>
         <td class="p-2.5">
-          ${blk
-            ? `<button class="btn text-xs" data-user-act="unblock" data-email="${esc(u.email)}">Blokdan ochish</button>`
-            : `<button class="btn2 text-xs text-red-600 border-red-400" data-user-act="block" data-email="${esc(u.email)}" data-name="${esc(u.name || "")}">Bloklash</button>`}
+          <div class="flex flex-wrap gap-1.5">
+            <button class="btn2 text-xs border-amber-400" data-user-act="vip" data-email="${esc(em)}" data-name="${esc(u.name || "")}">
+              ${vipNow ? "VIPni olish" : `★ VIP berish (${adminVipDays}k)`}
+            </button>
+            ${blk
+              ? `<button class="btn text-xs" data-user-act="unblock" data-email="${esc(em)}">Blokdan ochish</button>`
+              : `<button class="btn2 text-xs text-red-600 border-red-400" data-user-act="block" data-email="${esc(em)}" data-name="${esc(u.name || "")}">Bloklash</button>`}
+          </div>
         </td>
       </tr>
     `;
   }).join("") || `<tr><td colspan="6" class="p-6 text-center text-[var(--muted)]">Hali akkauntlar ro‘yxati bo‘sh.</td></tr>`;
+}
+
+function renderAds() {
+  const q = $("#searchAd").value.trim().toLowerCase();
+  const filtered = ads.filter((a) => {
+    const vipNow = isAdVipActive(a);
+    if (onlyVipAds && !vipNow) return false;
+    if (q && ![a.title, a.city, a.place, a.owner].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  $("#adminList").innerHTML = filtered.map((a) => {
+    const vipNow = isAdVipActive(a);
+    return `
+      <article class="soft rounded-2xl overflow-hidden ${vipNow ? "vip-ring" : ""}">
+        <img src="${esc(a.img)}" alt="${esc(a.title)}" class="w-full h-36 object-cover">
+        <div class="p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded bg-[var(--card)] font-semibold">${esc(CATS[a.cat] || a.cat)}</span>
+            ${vipNow ? `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">★ VIP AKKAUNT</span>` : `<span class="text-[var(--muted)]">Oddiy</span>`}
+          </div>
+          <h3 class="font-extrabold text-base truncate">${esc(a.title)}</h3>
+          <p class="text-sm font-bold text-teal-600">${esc(fmtPrice(a))}</p>
+          <p class="text-xs text-[var(--muted)]">📍 ${esc(a.city)}, ${esc(a.place)} · ${esc(a.phone)}</p>
+          <p class="text-xs text-[var(--muted)]">Egasi: ${esc(a.owner || "—")}</p>
+          <div class="pt-2 flex gap-2">
+            <button class="btn2 text-xs text-red-600 w-full" data-adm="del" data-id="${esc(a.id)}">O‘chirish (Arxivga)</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("") || `<p class="text-center text-[var(--muted)] py-8 col-span-full">Mos e’lon topilmadi.</p>`;
 }
 
 function renderDeleted() {
@@ -456,12 +494,21 @@ onSnapshot(collection(db, "users_registry"), (snap) => {
   registeredUsers = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => Number(b.lastLoginAt || 0) - Number(a.lastLoginAt || 0));
   if (unlocked) renderAll();
 });
+onSnapshot(collection(db, "vip_accounts"), (snap) => {
+  vipAccountMap = new Map();
+  snap.docs.forEach((d) => {
+    const data = d.data();
+    const em = normEmail(data.email || decodeURIComponent(d.id));
+    if (em) vipAccountMap.set(em, data);
+  });
+  if (unlocked) renderAll();
+});
 onSnapshot(collection(db, "blocked_users"), (snap) => {
   blockedMap = new Map();
   snap.docs.forEach((d) => {
     const data = d.data();
-    const em = String(data.email || decodeURIComponent(d.id)).toLowerCase();
-    blockedMap.set(em, data);
+    const em = normEmail(data.email || decodeURIComponent(d.id));
+    if (em) blockedMap.set(em, data);
   });
   if (unlocked) renderAll();
 });
@@ -506,7 +553,7 @@ document.addEventListener("submit", async (e) => {
       await setDoc(doc(db, "settings", "main"), { phone, vipDays: days }, { merge: true });
       adminPhone = phone;
       adminVipDays = days;
-      renderAds();
+      renderUsers();
       toast("Sozlamalar saqlandi.");
     } else if (f.id === "passForm") {
       if (d.newPass !== d.newPass2) return toast("Yangi kodlar mos emas.");
@@ -526,7 +573,7 @@ document.addEventListener("click", async (e) => {
   if (tabBtn) {
     activeTab = tabBtn.dataset.admTab;
     document.querySelectorAll("[data-adm-tab]").forEach((el) => el.classList.toggle("active", el.dataset.admTab === activeTab));
-    ["active", "users", "deleted", "sessions", "logs"].forEach((t) => {
+    ["users", "active", "deleted", "sessions", "logs"].forEach((t) => {
       $("#sec-" + t).classList.toggle("hidden", t !== activeTab);
     });
     return;
@@ -535,21 +582,44 @@ document.addEventListener("click", async (e) => {
   if (e.target.id === "themeBtn") { document.body.classList.toggle("dark"); return; }
   if (e.target.id === "lockBtn") { unlocked = false; renderGate(); return; }
   if (e.target.id === "onlyVipFilter") {
-    onlyVip = !onlyVip;
-    e.target.classList.toggle("active", onlyVip);
+    onlyVipAds = !onlyVipAds;
+    e.target.classList.toggle("active", onlyVipAds);
     renderAds();
+    return;
+  }
+  if (e.target.id === "onlyVipUsersFilter") {
+    onlyVipUsers = !onlyVipUsers;
+    e.target.classList.toggle("active", onlyVipUsers);
+    renderUsers();
     return;
   }
 
   const uBtn = e.target.closest("[data-user-act]");
   if (uBtn && unlocked) {
     const action = uBtn.dataset.userAct;
-    const em = String(uBtn.dataset.email || "").trim().toLowerCase();
+    const em = normEmail(uBtn.dataset.email);
     const nm = uBtn.dataset.name || "";
     if (!em) return;
     try {
       const key = emailKey(em);
-      if (action === "block") {
+      if (action === "vip") {
+        const currentlyVip = isAccountVipActive(em);
+        const nextVip = !currentlyVip;
+        await setDoc(doc(db, "vip_accounts", key), {
+          email: em,
+          name: nm,
+          active: nextVip,
+          vipUntil: nextVip ? Date.now() + adminVipDays * 24 * 3600 * 1000 : 0,
+          updatedAt: Date.now()
+        }, { merge: true });
+        await addDoc(collection(db, "activity_logs"), {
+          action: nextVip ? "Akkauntga VIP berildi" : "Akkauntdan VIP olindi",
+          userEmail: "ADMIN",
+          details: nextVip ? `${em} (${adminVipDays} kun — barcha e’lonlari VIP)` : `${em}`,
+          createdAt: Date.now()
+        });
+        toast(nextVip ? `${em} akkauntiga VIP berildi!` : `${em} akkauntidan VIP olindi.`);
+      } else if (action === "block") {
         await setDoc(doc(db, "blocked_users", key), {
           email: em,
           name: nm,
@@ -586,20 +656,7 @@ document.addEventListener("click", async (e) => {
   if (!ad) return;
 
   try {
-    if (adm === "vip") {
-      const nextVip = !isVipActive(ad);
-      await updateDoc(doc(db, "ads", id), {
-        vip: nextVip,
-        vipUntil: nextVip ? Date.now() + adminVipDays * 24 * 3600 * 1000 : 0
-      });
-      await addDoc(collection(db, "activity_logs"), {
-        action: nextVip ? "Admin VIP berdi" : "Admin VIP oldi",
-        userEmail: "ADMIN",
-        details: `${ad.title} (${ad.owner || "—"})`,
-        createdAt: Date.now()
-      });
-      toast(nextVip ? `★ VIP (${adminVipDays} kun) berildi.` : "VIP olib tashlandi.");
-    } else if (adm === "del") {
+    if (adm === "del") {
       await addDoc(collection(db, "deleted_ads"), {
         ...ad,
         originalId: id,
