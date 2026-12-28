@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umumiy Bozor — tez va qulay e’lonlar</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e5a66">
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+</script>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -753,17 +760,17 @@ document.querySelectorAll("[data-disc]").forEach((btn) => {
 $("#sendOfferBtn").addEventListener("click", async () => {
   if (!activeDealAdId) return;
   const offer = Number($("#offerPrice").value || 0);
-  if (offer <= 0) return toast("Taklif narxini kiriting.");
+  if (!offer) return toast("Taklif narxini kiriting.");
   try {
     await addDoc(collection(db, "chats"), {
       adId: activeDealAdId,
-      sender: user ? user.name : "Xaridor",
+      sender: user ? user.name : "Mehmon",
       offer,
       text: `Narx taklifi: ${fmtSum(offer)}`,
       createdAt: Date.now()
     });
-    await logActivity("Narx taklif qildi", `${fmtSum(offer)} (E’lon ID: ${activeDealAdId})`);
-    toast("Narx taklifi yuborildi!");
+    $("#offerPrice").value = "";
+    updateDealOfferCalc();
   } catch (err) {
     toast("Xatolik: " + (err.code || err.message));
   }
@@ -772,180 +779,212 @@ $("#sendOfferBtn").addEventListener("click", async () => {
 $("#chatForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!activeDealAdId) return;
-  const txt = $("#chatInput").value.trim();
-  if (!txt) return;
+  const text = $("#chatInput").value.trim();
+  if (!text) return;
   try {
     await addDoc(collection(db, "chats"), {
       adId: activeDealAdId,
       sender: user ? user.name : "Mehmon",
-      offer: 0,
-      text: txt,
+      text,
       createdAt: Date.now()
     });
-    await logActivity("Chatda xabar yozdi", txt);
     $("#chatInput").value = "";
   } catch (err) {
     toast("Xatolik: " + (err.code || err.message));
   }
 });
 
-$("#openCompareBtn").addEventListener("click", openCompareModal);
-$("#clearCompareBtn").addEventListener("click", () => { compareIds = []; render(); });
-$("#closeCompareBtn").addEventListener("click", () => { $("#compareModal").classList.add("hidden"); $("#compareModal").classList.remove("flex"); });
 $("#closeDealBtn").addEventListener("click", () => {
   $("#dealModal").classList.add("hidden");
   $("#dealModal").classList.remove("flex");
   if (unsubChat) { unsubChat(); unsubChat = null; }
 });
 
-document.addEventListener("submit", async (e) => {
-  if (e.target.id !== "adForm") return;
-  e.preventDefault();
-  const f = e.target;
-  const d = Object.fromEntries(new FormData(f).entries());
-  try {
-    if (!user) return toast("Avval Google bilan kiring.");
-    if (!f.agreeRules.checked) return toast("Qoidalarga rozilik bering.");
-    const img = fileData || $("#url").value.trim();
-    if (!/^(https?:\/\/|data:image\/)/i.test(img)) return toast("Rasm URL kiriting yoki rasm yuklang.");
-    const textBlob = [d.title, d.text, d.place].join(" ").toLowerCase();
-    if (BLOCKED.some((w) => textBlob.includes(w))) return toast("Taqiqlangan so‘zlar aniqlandi.");
+$("#openCompareBtn").addEventListener("click", openCompareModal);
+$("#closeCompareBtn").addEventListener("click", () => {
+  $("#compareModal").classList.add("hidden");
+  $("#compareModal").classList.remove("flex");
+});
+$("#clearCompareBtn").addEventListener("click", () => {
+  compareIds = [];
+  render();
+});
 
-    await addDoc(collection(db, "ads"), {
-      title: d.title.trim(), cat: d.cat, priceNum: Number(d.priceNum || 0), priceType: d.priceType,
-      city: d.city, place: d.place.trim(), phone: d.phone.trim(), tg: d.tg.trim(),
-      text: d.text.trim(), img, owner: user.email, createdAt: Date.now()
-    });
-    await logActivity("Yangi e’lon joyladi", `${d.title.trim()} (${d.city})`);
-    f.reset(); fileData = ""; $("#preview").classList.add("hidden"); $("#formBox").classList.add("hidden");
-    toast("E’lon joylandi!");
-  } catch (err) { toast("Xatolik: " + (err.code || err.message)); }
+document.querySelectorAll("[data-season]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    season = btn.dataset.season;
+    applySeason();
+  });
+});
+
+document.querySelectorAll("[data-tpl]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const f = $("#adForm");
+    if (btn.dataset.tpl === "dars") {
+      f.cat.value = "dars";
+      f.title.value = "Matematika va ingliz tili repetitori";
+      f.priceType.value = "fixed";
+      f.priceNum.value = "80000";
+      f.text.value = "Haftada 3 kun dars. Individual va guruh mashg‘ulotlari mavjud.";
+    } else {
+      f.cat.value = "xizmat";
+      f.title.value = "Santexnik va elektrik usta xizmati";
+      f.priceType.value = "neg";
+      f.priceNum.value = "";
+      f.text.value = "Manzilga borib tezkor ta’mirlash va o‘rnatish xizmati.";
+    }
+  });
 });
 
 document.addEventListener("click", async (e) => {
-  const sBtn = e.target.closest("[data-season]");
-  if (sBtn) { season = sBtn.dataset.season; applySeason(); return; }
-
-  const tpl = e.target.dataset?.tpl;
-  if (tpl) {
-    const f = $("#adForm");
-    if (tpl === "dars") {
-      f.title.value = "Repetitor darslari"; f.cat.value = "dars"; f.priceType.value = "fixed";
-      f.priceNum.value = "120000"; f.place.value = "Markaz"; f.text.value = "Tushunarli darslar, onlayn va oflayn.";
-    } else {
-      f.title.value = "Xizmat / ish taklifi"; f.cat.value = "ish"; f.priceType.value = "neg";
-      f.priceNum.value = ""; f.place.value = "Shahar bo‘ylab"; f.text.value = "Tez va sifatli xizmat.";
-    }
+  const el = e.target.closest("[data-act],[data-cat],[data-tab],[data-toggle],[data-zoom]");
+  if (!el) return;
+  if (user && blockedEmails.has(user.email) && el.dataset.act !== "logout") {
+    checkBlockedUser();
     return;
   }
+  const act = el.dataset.act, id = el.dataset.id;
 
-  const zoomSrc = e.target.dataset?.zoom;
-  if (zoomSrc) {
-    $("#lightboxImg").src = zoomSrc;
+  if (el.dataset.zoom) {
+    e.stopPropagation();
+    $("#lightboxImg").src = el.dataset.zoom;
     $("#lightbox").classList.remove("hidden");
     $("#lightbox").classList.add("flex");
     return;
   }
-
-  const art = e.target.closest("[data-open]");
-  if (art && !e.target.closest("button,a")) {
-    const id = art.dataset.open;
-    if (!seen.includes(id)) { seen.unshift(id); saveLocal(); }
+  if (el.dataset.cat) { cat = el.dataset.cat; return render(); }
+  if (el.dataset.tab) {
+    listMode = el.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b === el));
+    return render();
   }
+  if (el.dataset.toggle) { toggles[el.dataset.toggle] = !toggles[el.dataset.toggle]; return render(); }
 
-  const tgBtn = e.target.closest("[data-toggle]");
-  if (tgBtn) { toggles[tgBtn.dataset.toggle] = !toggles[tgBtn.dataset.toggle]; render(); return; }
-
-  const catBtn = e.target.closest("[data-cat]");
-  if (catBtn) { cat = catBtn.dataset.cat; render(); return; }
-
-  const tabBtn = e.target.closest("[data-tab]");
-  if (tabBtn) {
-    listMode = tabBtn.dataset.tab;
-    document.querySelectorAll("[data-tab]").forEach((el) => el.classList.toggle("active", el.dataset.tab === listMode));
-    render(); return;
+  if (act === "theme") {
+    document.body.classList.toggle("dark");
+    return;
   }
-
-  const b = e.target.closest("[data-act]");
-  if (!b) return;
-  const { act, id } = b.dataset;
-
-  if (act === "theme") { document.body.classList.toggle("dark"); return; }
-  if (act === "viewGrid") { view = "grid"; document.querySelector('[data-act="viewGrid"]').classList.add("active"); document.querySelector('[data-act="viewList"]').classList.remove("active"); render(); return; }
-  if (act === "viewList") { view = "list"; document.querySelector('[data-act="viewList"]').classList.add("active"); document.querySelector('[data-act="viewGrid"]').classList.remove("active"); render(); return; }
+  if (act === "viewGrid") { view = "grid"; el.classList.add("active"); document.querySelector('[data-act="viewList"]').classList.remove("active"); return render(); }
+  if (act === "viewList") { view = "list"; el.classList.add("active"); document.querySelector('[data-act="viewGrid"]').classList.remove("active"); return render(); }
   if (act === "resetFilters") {
-    cat = "all"; listMode = "all"; $("#q").value = ""; $("#cityFilter").value = "";
-    $("#minPrice").value = ""; $("#maxPrice").value = "";
+    cat = "all"; listMode = "all"; $("#q").value = ""; $("#cityFilter").value = ""; $("#minPrice").value = ""; $("#maxPrice").value = ""; $("#sortBy").value = "new";
     toggles = { free: false, neg: false, vipOnly: false };
-    render(); return;
+    document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === "all"));
+    return render();
   }
-  if (act === "googleLogin") return signInWithPopup(auth, new GoogleAuthProvider());
+  if (act === "new") {
+    if (!user) return toast("Avval Google orqali kiring.");
+    $("#formBox").classList.toggle("hidden");
+    $("#formBox").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  if (act === "googleLogin") {
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (err) { toast("Kirish xatosi: " + (err.code || err.message)); }
+    return;
+  }
   if (act === "logout") {
     if (currentSessionId) {
       try {
         await updateDoc(doc(db, "user_sessions", currentSessionId), { logoutAt: Date.now() });
-        await logActivity("Akkauntdan chiqdi", user?.name || "");
-      } catch (e) {}
+      } catch (err) {}
       currentSessionId = "";
       localStorage.removeItem("ub_session_id");
     }
-    return signOut(auth);
-  }
-  if (act === "new") {
-    const target = user ? $("#formBox") : $("#auth");
-    target.classList.remove("hidden"); target.scrollIntoView({ behavior: "smooth" });
+    await signOut(auth);
     return;
   }
-  if (act === "reveal") { revealed.add(id); render(); return; }
-  if (act === "deal") { openDealModal(id); return; }
+  if (act === "reveal") { e.stopPropagation(); revealed.add(id); return render(); }
+  if (act === "deal") { e.stopPropagation(); return openDealModal(id); }
   if (act === "compare") {
+    e.stopPropagation();
     if (compareIds.includes(id)) {
       compareIds = compareIds.filter((x) => x !== id);
     } else {
-      if (compareIds.length >= 3) return toast("Bir vaqtda ko‘pi bilan 3 ta e’lonni solishtirish mumkin.");
+      if (compareIds.length >= 3) return toast("Bir vaqtda eng ko‘pi 3 ta e’lonni solishtirish mumkin.");
       compareIds.push(id);
     }
-    render();
-    return;
+    return render();
   }
-  if (act === "fav") { favs.has(id) ? favs.delete(id) : favs.add(id); render(); return; }
-  if (act === "copy") { navigator.clipboard?.writeText(location.href + "#ad-" + id); toast("Havola nusxalandi."); return; }
+  if (act === "fav") { e.stopPropagation(); favs.has(id) ? favs.delete(id) : favs.add(id); return render(); }
+  if (act === "copy") {
+    e.stopPropagation();
+    navigator.clipboard?.writeText(location.origin + location.pathname + "?ad=" + encodeURIComponent(id));
+    return toast("Havola nusxalandi.");
+  }
   if (act === "del") {
+    e.stopPropagation();
+    if (!user) return;
     const ad = ads.find((x) => x.id === id);
-    if (!ad || !(user && normEmail(ad.owner) === user.email)) return;
-    await addDoc(collection(db, "deleted_ads"), {
-      ...ad,
-      originalId: id,
-      deletedBy: user.email,
-      deletedAt: Date.now()
-    });
-    await logActivity("E’lonni o‘chirdi", ad.title);
+    if (!ad || normEmail(ad.owner) !== user.email) return toast("Faqat o‘z e’loningizni o‘chira olasiz.");
+    if (!confirm("E’lon o‘chirilsinmi?")) return;
+    await setDoc(doc(db, "archivedAds", id), { ...ad, deletedAt: Date.now(), deletedBy: user.email });
     await deleteDoc(doc(db, "ads", id));
-    compareIds = compareIds.filter((x) => x !== id);
-    toast("O‘chirildi.");
+    await logActivity("E’lonni o‘chirdi", ad.title);
+    return toast("E’lon o‘chirildi.");
+  }
+
+  const card = el.closest("[data-open]");
+  if (card) {
+    const cid = card.dataset.open;
+    seen = [cid, ...seen.filter((x) => x !== cid)].slice(0, 20);
+    saveLocal();
   }
 });
 
 $("#file").addEventListener("change", (e) => {
-  const file = e.target.files[0]; if (!file) return;
+  const f = e.target.files?.[0];
+  if (!f) return;
+  if (f.size > 700000) return toast("Rasm 700 KB dan kichik bo‘lsin.");
   const r = new FileReader();
   r.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 650 / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      fileData = c.toDataURL("image/jpeg", 0.65);
-      $("#preview").src = fileData; $("#preview").classList.remove("hidden");
-    };
-    img.src = r.result;
+    fileData = r.result;
+    $("#preview").src = fileData;
+    $("#preview").classList.remove("hidden");
   };
-  r.readAsDataURL(file);
+  r.readAsDataURL(f);
 });
 
-["#q", "#cityFilter", "#minPrice", "#maxPrice", "#sortBy"].forEach((s) => $(s).addEventListener("input", render));
-$("#adForm").cat.innerHTML = `<option value="">Bo‘limni tanlang</option>` + Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+$("#adForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!user) return toast("Avval Google orqali kiring.");
+  if (blockedEmails.has(user.email)) {
+    checkBlockedUser();
+    return toast("Akkauntingiz bloklangan.");
+  }
+  const f = e.target, fd = new FormData(f);
+  const title = fd.get("title").trim(), text = fd.get("text").trim();
+  const hay = (title + " " + text).toLowerCase();
+  if (BLOCKED.some((w) => hay.includes(w))) return toast("Taqiqlangan so‘zlar aniqlandi.");
+
+  const img = fileData || $("#url").value.trim() || "https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&w=900&q=70";
+  const priceType = fd.get("priceType");
+  const priceNum = priceType === "fixed" ? Number(fd.get("priceNum") || 0) : 0;
+
+  try {
+    const created = await addDoc(collection(db, "ads"), {
+      title,
+      cat: fd.get("cat"),
+      priceNum,
+      priceType,
+      city: fd.get("city"),
+      place: fd.get("place").trim(),
+      phone: fd.get("phone").trim(),
+      tg: fd.get("tg").trim(),
+      img,
+      text,
+      owner: user.email,
+      createdAt: Date.now()
+    });
+    await logActivity("Yangi e’lon joyladi", title + " (" + created.id + ")");
+    f.reset(); fileData = ""; $("#preview").classList.add("hidden"); $("#formBox").classList.add("hidden");
+    toast("E’lon joylandi.");
+  } catch (err) {
+    toast("Saqlashda xato: " + (err.code || err.message));
+  }
+});
+
+["#q", "#sortBy", "#cityFilter", "#minPrice", "#maxPrice"].forEach((s) => $(s).addEventListener("input", render));
+$("#adForm").cat.innerHTML = Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
 renderAuth();
 render();
 </script>
