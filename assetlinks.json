@@ -1,0 +1,9 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.akmalzakirov332_commits.twa",
+    "sha256_cert_fingerprints": ["92:9D:B4:E4:2A:DA:98:93:74:16:A1:97:24:B2:C9:59:6F:D6:CA:40:D9:55:C4:54:EF:B3:01:80:B9:B2:D7:64"]
+  }
+}]
+```[cite: 4]
